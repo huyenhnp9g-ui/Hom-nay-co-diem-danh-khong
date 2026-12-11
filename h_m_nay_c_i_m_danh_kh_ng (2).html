@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HÔM NAY CÓ ĐIỂM DANH KHÔNG? - Branching Narrative Simulation</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts tiếng Việt hiện đại, trẻ trung -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Baloo 2', cursive, sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --story-font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    .story-text {
+      font-size: var(--story-font-size);
+      line-height: 1.65;
+    }
+
+    /* Phong cách thẻ 2D hiện đại nét mực rõ ràng */
+    .card-2d {
+      border: 2.5px solid #1E293B;
+      box-shadow: 0 4px 0 #1E293B;
+    }
+
+    .card-2d-sm {
+      border: 2px solid #1E293B;
+      box-shadow: 0 3px 0 #1E293B;
+    }
+
+    .btn-2d {
+      border: 2.5px solid #1E293B;
+      box-shadow: 0 4px 0 #1E293B;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-2d:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #1E293B;
+    }
+
+    .btn-2d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1E293B;
+    }
+
+    .btn-2d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Hoạt ảnh nhân vật & hiệu ứng chỉ số */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes slideInChar {
+      0% { transform: translateY(18px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes statFloatUp {
+      0% { transform: translateY(8px) scale(0.8); opacity: 0; }
+      25% { transform: translateY(0) scale(1.1); opacity: 1; }
+      80% { transform: translateY(-18px) scale(1); opacity: 1; }
+      100% { transform: translateY(-28px) scale(0.95); opacity: 0; }
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0.7; }
+      100% { transform: translateY(220px) translateX(-25px); opacity: 0; }
+    }
+
+    @keyframes popModal {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .anim-idle { animation: floatIdle 2.8s ease-in-out infinite; }
+    .anim-char-in { animation: slideInChar 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-stat-delta { animation: statFloatUp 1.6s ease-out forwards; }
+    .anim-pop { animation: popModal 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .rain-drop {
+      position: absolute;
+      width: 2px;
+      height: 14px;
+      background: rgba(147, 197, 253, 0.75);
+      border-radius: 999px;
+      animation: rainFall 0.9s linear infinite;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+
+  <!-- ==================== MÀN HÌNH CHÍNH (START & DEMO LAUNCHER) ==================== -->
+  <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-orange-100 via-amber-50 to-sky-100 overflow-y-auto">
+    <div class="w-full max-w-4xl bg-white rounded-3xl card-2d overflow-hidden my-auto">
+      <!-- Dải tiêu đề trên -->
+      <div class="px-6 py-3 bg-slate-900 text-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-wide">
+        <span>🎬 BRANCHING NARRATIVE SIMULATION • MULTIMEDIA EDITION</span>
+        <span>12 TUẦN HỌC KỲ • 3 HỒI KỊCH BẢN</span>
+      </div>
+
+      <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Cột trái: Giới thiệu & Bắt đầu -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 border-2 border-slate-900 text-orange-800 text-xs font-extrabold">
+            <span>🎓</span>
+            <span>NHẬP VAI MÍT — SINH VIÊN NĂM 2 TRUYỀN THÔNG ĐA PHƯƠNG TIỆN</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
+            HÔM NAY CÓ <span class="text-orange-600">ĐIỂM DANH</span> KHÔNG?
+          </h1>
+
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Trải qua 12 tuần học kỳ đầy biến cố tại TP.HCM: tắt chuông báo thức ngủ nướng, lách kẹt xe mùa mưa, xử lý thành viên nhóm "mất tích" và giải cứu file đồ án lỗi <strong>Media Offline</strong> trước giờ G. Mỗi lựa chọn đều để lại dấu vết lên chỉ số và thái độ của <strong>Cô Đáp</strong> cùng <strong>Bin</strong>!
+          </p>
+
+          <!-- Nút chơi chính -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="startNewGame(1)" class="px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white font-display font-extrabold text-xl btn-2d flex items-center gap-2">
+              <span>🚀</span>
+              <span>Chơi Từ Đầu (Tuần 1)</span>
+            </button>
+
+            <button onclick="openNotebookModal()" class="px-5 py-3.5 rounded-2xl bg-violet-100 hover:bg-violet-200 text-violet-950 font-display font-bold text-lg btn-2d flex items-center gap-2">
+              <span>📒</span>
+              <span>Sổ Tay (<span id="start-cards-count">0</span> Thẻ)</span>
+            </button>
+
+            <button onclick="openSettingsModal()" class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-display font-bold text-lg btn-2d flex items-center gap-1.5">
+              <span>⚙️</span>
+              <span>Tùy Chỉnh</span>
+            </button>
+          </div>
+
+          <!-- Tùy chỉnh màu áo Mít nhanh ngay màn hình đầu -->
+          <div class="pt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+            <span>🎨 Màu áo của Mít:</span>
+            <button onclick="setMitShirtColor('#F97316')" class="w-6 h-6 rounded-full bg-orange-500 border-2 border-slate-900" title="Cam Năng Động (Mặc định)"></button>
+            <button onclick="setMitShirtColor('#3B82F6')" class="w-6 h-6 rounded-full bg-blue-500 border-2 border-slate-900" title="Xanh Multimedia"></button>
+            <button onclick="setMitShirtColor('#EC4899')" class="w-6 h-6 rounded-full bg-pink-500 border-2 border-slate-900" title="Hồng Sáng Tạo"></button>
+            <button onclick="setMitShirtColor('#10B981')" class="w-6 h-6 rounded-full bg-emerald-500 border-2 border-slate-900" title="Xanh Bạc Hà"></button>
+            <button onclick="setMitShirtColor('#8B5CF6')" class="w-6 h-6 rounded-full bg-violet-500 border-2 border-slate-900" title="Tím Nghệ Sĩ"></button>
+          </div>
+        </div>
+
+        <!-- Cột phải: Menu Chọn Chương Demo Nhanh (Kiểm thử từng vòng chơi) -->
+        <div class="lg:col-span-5 bg-slate-50 rounded-2xl card-2d-sm p-4 space-y-3">
+          <div class="flex items-center justify-between border-b-2 border-slate-200 pb-2">
+            <h2 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-1.5">
+              <span>⚡</span>
+              <span>Chọn Chương Demo Nhanh</span>
+            </h2>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300">Chơi Thử</span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Trải nghiệm trực tiếp các mốc sự kiện tiêu biểu theo tài liệu thiết kế game (Mục 2.5 & 2.8):
+          </p>
+
+          <div class="space-y-2">
+            <button onclick="startDemoChapter(1)" class="w-full p-2.5 rounded-xl bg-white hover:bg-amber-50 card-2d-sm text-left transition flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-slate-900">Demo 1: Tuần 1 – Hồi 1 (Giới Thiệu)</div>
+                <div class="text-[11px] text-slate-500">Báo thức 10s khẩn cấp, xe buýt & điểm danh</div>
+              </div>
+              <span class="text-base">⏰</span>
+            </button>
+
+            <button onclick="startDemoChapter(6)" class="w-full p-2.5 rounded-xl bg-white hover:bg-sky-50 card-2d-sm text-left transition flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-slate-900">Demo 2: Tuần 6 – Hồi 2 (Đối Đầu)</div>
+                <div class="text-[11px] text-slate-500">Kẹt xe mùa mưa TP.HCM, làm nhóm với Bin & sao lưu</div>
+              </div>
+              <span class="text-base">🌧️</span>
+            </button>
+
+            <button onclick="startDemoChapter(9)" class="w-full p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 card-2d-sm text-left transition flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-rose-800">Demo 3: Tuần 9 – Sự Cố "Media Offline"</div>
+                <div class="text-[11px] text-rose-600">Giải đố quản lý 30 Năng Lượng & 3 mức gợi ý</div>
+              </div>
+              <span class="text-base">🚨</span>
+            </button>
+
+            <button onclick="startDemoChapter(12)" class="w-full p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 card-2d-sm text-left transition flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-emerald-900">Demo 4: Tuần 12 – Hồi 3 (Bảo Vệ Đồ Án)</div>
+                <div class="text-[11px] text-emerald-700">Chốt điểm với Cô Đáp & mở khóa kết cục kỳ học</div>
+              </div>
+              <span class="text-base">🏆</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. KHU VỰC THÔNG TIN & 2. ĐIỀU KHIỂN PHỤ (TOP BAR) ==================== -->
+  <header class="sticky top-0 z-30 bg-white border-b-3 border-slate-900 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Tiến trình Tuần & Hồi -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="returnToTitle()" title="Về màn hình chính" class="w-10 h-10 rounded-xl bg-orange-500 text-white font-bold text-lg btn-2d flex items-center justify-center shrink-0">
+          🏠
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hud-week-label" class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-none">
+              Tuần 1 / 12
+            </span>
+            <span id="hud-act-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-slate-900">
+              Hồi 1: Giới thiệu
+            </span>
+          </div>
+          <div id="hud-step-dots" class="flex items-center gap-1.5 mt-1">
+            <!-- Các chấm tiến trình tình huống trong tuần -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Chỉ số công khai (Chuyên Cần, Năng Lượng, Tâm Trạng) -->
+      <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+        <!-- Chuyên Cần -->
+        <div class="relative bg-blue-50 px-2.5 py-1.5 rounded-xl border-2 border-slate-900 min-w-[105px] sm:min-w-[125px]">
+          <div id="delta-attendance" class="absolute -top-3 right-2 font-extrabold text-xs pointer-events-none"></div>
+          <div class="flex items-center justify-between text-xs font-extrabold text-blue-950 mb-1">
+            <span>📋 Chuyên Cần</span>
+            <span id="val-attendance">70</span>
+          </div>
+          <div class="w-full h-2 bg-blue-200 rounded-full overflow-hidden border border-slate-900">
+            <div id="bar-attendance" class="h-full bg-blue-600 transition-all duration-300" style="width: 70%;"></div>
+          </div>
+        </div>
+
+        <!-- Năng Lượng -->
+        <div class="relative bg-amber-50 px-2.5 py-1.5 rounded-xl border-2 border-slate-900 min-w-[105px] sm:min-w-[125px]">
+          <div id="delta-energy" class="absolute -top-3 right-2 font-extrabold text-xs pointer-events-none"></div>
+          <div class="flex items-center justify-between text-xs font-extrabold text-amber-950 mb-1">
+            <span>⚡ Năng Lượng</span>
+            <span id="val-energy">70</span>
+          </div>
+          <div class="w-full h-2 bg-amber-200 rounded-full overflow-hidden border border-slate-900">
+            <div id="bar-energy" class="h-full bg-amber-500 transition-all duration-300" style="width: 70%;"></div>
+          </div>
+        </div>
+
+        <!-- Tâm Trạng -->
+        <div class="relative bg-pink-50 px-2.5 py-1.5 rounded-xl border-2 border-slate-900 min-w-[105px] sm:min-w-[125px]">
+          <div id="delta-mood" class="absolute -top-3 right-2 font-extrabold text-xs pointer-events-none"></div>
+          <div class="flex items-center justify-between text-xs font-extrabold text-pink-950 mb-1">
+            <span>💖 Tâm Trạng</span>
+            <span id="val-mood">70</span>
+          </div>
+          <div class="w-full h-2 bg-pink-200 rounded-full overflow-hidden border border-slate-900">
+            <div id="bar-mood" class="h-full bg-pink-500 transition-all duration-300" style="width: 70%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khu vực điều khiển phụ: Phao cứu sinh, Sổ tay, Cài đặt -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-lifebuoy" onclick="useLifebuoy()" title="Phao cứu sinh: Hoàn tác lựa chọn vừa thực hiện (1 lần/lượt)" class="px-2.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs btn-2d flex items-center gap-1">
+          <span>🛟</span>
+          <span class="hidden md:inline">Phao Cứu Sinh</span>
+          <span id="lifebuoy-count" class="px-1.5 py-0.2 rounded-full bg-white text-[10px] border border-slate-900">1</span>
+        </button>
+
+        <button onclick="openNotebookModal()" class="px-2.5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-extrabold text-xs btn-2d flex items-center gap-1">
+          <span>📒</span>
+          <span class="hidden md:inline">Sổ Tay</span>
+          <span id="hud-inventory-badge" class="px-1.5 py-0.2 rounded-full bg-amber-300 text-slate-950 text-[10px] border border-slate-900">0</span>
+        </button>
+
+        <button onclick="openSettingsModal()" title="Cài đặt & Chế độ thư thả" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm btn-2d">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. KHU VỰC TRUNG TÂM & 4. KHU VỰC LỰA CHỌN ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4 justify-between">
+
+    <!-- KHUNG CẢNH 2D MINH HỌA & NHÂN VẬT -->
+    <section class="bg-white rounded-3xl card-2d overflow-hidden flex flex-col">
+      <!-- Thanh tiêu đề bối cảnh + Đồng hồ đếm ngược khẩn cấp -->
+      <div class="px-4 py-2.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="scene-location-icon" class="text-lg">🛏️</span>
+          <span id="scene-location-name" class="font-display font-bold text-base sm:text-lg text-amber-300">
+            Khu vực 1: Phòng Trọ Sinh Viên
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Nút chuyển nhanh Demo khi đang thuyết trình -->
+          <button onclick="openDemoSwitcher()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 text-xs font-bold">
+            ⚡ Chuyển Nhanh Tuần Demo
+          </button>
+          <span id="relax-mode-indicator" class="hidden px-2.5 py-1 rounded-lg bg-emerald-900 text-emerald-200 border border-emerald-500 text-xs font-bold">
+            🌿 Chế độ thư thả
+          </span>
+        </div>
+      </div>
+
+      <!-- Thanh đếm ngược 10s cho tình huống khẩn cấp -->
+      <div id="urgent-timer-wrapper" class="hidden bg-rose-600 text-white px-4 py-1.5 flex items-center justify-between gap-3 border-b-2 border-slate-900">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+          <span class="animate-ping">🚨</span>
+          <span>TÌNH HUỐNG KHẨN CẤP!</span>
+        </div>
+        <div class="flex-1 max-w-xs h-3 bg-rose-950 rounded-full overflow-hidden border border-white">
+          <div id="urgent-timer-bar" class="h-full bg-amber-300 transition-all duration-100" style="width: 100%;"></div>
+        </div>
+        <span id="urgent-timer-text" class="font-display font-extrabold text-base w-10 text-right">10s</span>
+      </div>
+
+      <!-- Sân khấu 2D SVG (Background + Nhân vật Mít / Cô Đáp / Bin) -->
+      <div id="stage-canvas-box" class="relative h-56 sm:h-64 overflow-hidden border-b-3 border-slate-900 flex items-end justify-center">
+        <!-- SVG Bối cảnh động -->
+        <div id="scene-bg-svg" class="absolute inset-0 w-full h-full"></div>
+
+        <!-- Lớp hiệu ứng mưa/môi trường -->
+        <div id="scene-weather-layer" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- Dàn nhân vật đứng trên sân khấu -->
+        <div class="relative z-10 w-full max-w-2xl px-4 flex items-end justify-around">
+          <!-- Nhân vật chính: Mít -->
+          <div id="char-mit-slot" class="flex flex-col items-center anim-idle">
+            <div id="char-mit-svg" class="w-32 h-36 sm:w-36 sm:h-40"></div>
+            <span class="mb-2 px-3 py-0.5 rounded-full bg-slate-900 text-orange-300 font-display font-bold text-xs shadow">
+              Mít (Bạn)
+            </span>
+          </div>
+
+          <!-- Nhân vật tương tác phụ: Cô Đáp hoặc Bin (hiện theo tình huống) -->
+          <div id="char-npc-slot" class="hidden flex-col items-center anim-char-in">
+            <div id="char-npc-svg" class="w-32 h-36 sm:w-36 sm:h-40"></div>
+            <span id="char-npc-label" class="mb-2 px-3 py-0.5 rounded-full bg-slate-900 text-emerald-300 font-display font-bold text-xs shadow">
+              Cô Đáp
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HỘP THOẠI TÌNH HUỐNG & PHẢN HỒI -->
+      <div class="p-4 sm:p-6 bg-white space-y-4">
+        <!-- Tiêu đề tình huống -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="event-tag" class="px-3 py-1 rounded-full bg-orange-100 text-orange-900 border-2 border-slate-900 text-xs font-extrabold">
+            📅 Tình huống 1/3
+          </span>
+          <span id="npc-clue-pill" class="hidden px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold italic">
+            💡 Quan sát biểu cảm và lời thoại để đoán thái độ nhân vật
+          </span>
+        </div>
+
+        <!-- Nội dung câu chuyện -->
+        <div id="story-narrative" class="story-text text-slate-800 font-medium">
+          <!-- Render bằng JS -->
+        </div>
+
+        <!-- Hộp lời thoại NPC (nếu có) -->
+        <div id="npc-dialogue-box" class="hidden p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-900 flex items-start gap-3">
+          <span id="npc-dialogue-avatar" class="text-2xl shrink-0">👩‍🏫</span>
+          <div>
+            <div id="npc-dialogue-speaker" class="font-extrabold text-xs uppercase text-slate-500 mb-0.5">Cô Đáp</div>
+            <p id="npc-dialogue-text" class="story-text font-semibold text-slate-900"></p>
+          </div>
+        </div>
+
+        <!-- Khung Phản Hồi Kết Quả sau khi chọn (Hiện ra trước khi bấm Tiếp Tục) -->
+        <div id="outcome-feedback-box" class="hidden p-4 rounded-2xl bg-amber-50 card-2d-sm space-y-2 anim-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display font-extrabold text-base text-amber-950">📌 Hệ Quả Lựa Chọn:</span>
+            <div id="outcome-badges" class="flex flex-wrap gap-1.5 text-xs font-extrabold"></div>
+          </div>
+          <p id="outcome-text" class="story-text text-slate-800 font-medium"></p>
+          <div id="outcome-item-alert" class="hidden p-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-700 text-emerald-950 text-xs sm:text-sm font-extrabold flex items-center gap-2">
+            <span>🎁</span>
+            <span id="outcome-item-text"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KHU VỰC GIẢI ĐỐ ĐẶC BIỆT TUẦN 9: MEDIA OFFLINE ==================== -->
+    <section id="media-offline-puzzle" class="hidden bg-rose-50 rounded-3xl card-2d p-4 sm:p-6 space-y-4 anim-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-rose-200 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">🚨 THỬ THÁCH TRỌNG TÂM TUẦN 9</span>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-rose-950 mt-1">
+            Sự Cố Phòng Lab: "MEDIA OFFLINE" (Còn 15 Phút Nộp Bài!)
+          </h2>
+        </div>
+        <button onclick="requestPuzzleHint()" class="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 font-extrabold text-xs sm:text-sm btn-2d flex items-center gap-1.5">
+          <span>💡</span>
+          <span>Gợi Ý (<span id="puzzle-hint-level">0</span>/3)</span>
+        </button>
+      </div>
+
+      <!-- Khung hiển thị gợi ý 3 mức -->
+      <div id="puzzle-hint-box" class="hidden p-3.5 rounded-2xl bg-amber-100 border-2 border-slate-900 text-xs sm:text-sm text-amber-950 font-semibold space-y-1"></div>
+
+      <!-- Trạng thái các bước xử lý sự cố -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+        <div id="step-status-msg" class="p-2.5 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-between">
+          <span>1. Nhắn Cô Đáp xin 5p</span>
+          <span class="text-slate-400">Chưa làm</span>
+        </div>
+        <div id="step-status-clean" class="p-2.5 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-between">
+          <span>2. Dọn rác ổ cứng</span>
+          <span class="text-slate-400">Chưa làm</span>
+        </div>
+        <div id="step-status-relink" class="p-2.5 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-between">
+          <span>3. Relink file gốc</span>
+          <span class="text-slate-400">Chưa làm</span>
+        </div>
+      </div>
+
+      <!-- Các nút hành động giải đố -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="btn-pz-msg" onclick="handlePuzzleAction('msg_teacher')" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50 text-left btn-2d flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-slate-900">📱 Nhắn tin xin Cô Đáp thêm 5 phút</div>
+            <div class="text-xs text-slate-500">Nên báo sớm để giữ Uy Tín Giảng Viên</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold text-xs shrink-0">-10 ⚡</span>
+        </button>
+
+        <button id="btn-pz-clean" onclick="handlePuzzleAction('clean_disk')" class="p-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-left btn-2d flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-slate-900">🧹 Dọn rác ổ cứng Scratch Disk</div>
+            <div class="text-xs text-slate-500">Giải phóng bộ nhớ trước khi mở project</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold text-xs shrink-0">-10 ⚡</span>
+        </button>
+
+        <button id="btn-pz-coffee" onclick="handlePuzzleAction('ask_coffee')" class="p-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-left btn-2d flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-amber-950">☕ Hỏi xin Bin ly cà phê trên bàn</div>
+            <div class="text-xs text-amber-800">Lịch sự hỏi xin để hồi sức mà không mất lòng Bin</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white font-extrabold text-xs shrink-0">+10 ⚡</span>
+        </button>
+
+        <button id="btn-pz-relink" onclick="handlePuzzleAction('relink_media')" class="p-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white text-left btn-2d flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm">🔗 Relink lại đường dẫn file gốc</div>
+            <div class="text-xs text-orange-100">Khôi phục toàn bộ timeline dựng phim</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-slate-900 text-amber-300 font-extrabold text-xs shrink-0">-15 ⚡</span>
+        </button>
+      </div>
+
+      <!-- Nút dùng Bản sao lưu nếu người chơi đã nhận ở Tuần 5-8 -->
+      <div id="puzzle-backup-wrapper" class="hidden pt-2 border-t border-rose-200 flex items-center justify-between gap-3">
+        <span class="text-xs font-bold text-emerald-800">💾 Bạn đang có vật phẩm <strong>Bản sao lưu</strong> từ tuần trước!</span>
+        <button onclick="handlePuzzleAction('use_backup')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs btn-2d">
+          Dùng Bản Sao Lưu (Miễn 15 ⚡ Relink)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. KHU VỰC LỰA CHỌN (A, B, C & TIẾP TỤC) ==================== -->
+    <section id="choices-section" class="bg-white rounded-3xl card-2d p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+          🎯 Chọn hướng xử lý của Mít:
+        </span>
+        <!-- Nút dùng vật phẩm nhanh nếu có -->
+        <div id="quick-items-bar" class="flex items-center gap-2"></div>
+      </div>
+
+      <!-- 3 Nút Lựa Chọn A, B, C -->
+      <div id="choices-container" class="grid grid-cols-1 gap-2.5">
+        <!-- Render động A, B, C -->
+      </div>
+
+      <!-- Nút Tiếp Tục (Hiện sau khi đã chọn phương án) -->
+      <div id="next-action-container" class="hidden pt-1">
+        <button id="btn-next-step" onclick="proceedNextStep()" class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-display font-extrabold text-lg sm:text-xl btn-2d flex items-center justify-center gap-2">
+          <span>Tiếp Tục Hành Trình</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: KẾT THÚC LƯỢT CHƠI (ENDING / GAME OVER) ==================== -->
+  <div id="modal-ending" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-white rounded-3xl card-2d overflow-hidden my-auto anim-pop">
+      <div id="ending-header-banner" class="px-6 py-4 bg-emerald-600 text-white border-b-3 border-slate-900 flex items-center justify-between">
+        <div>
+          <div id="ending-group-tag" class="text-xs font-extrabold uppercase tracking-wider opacity-90">
+            NHÓM KẾT CỤC: TỐT
+          </div>
+          <h2 id="ending-title" class="font-display font-extrabold text-2xl sm:text-3xl">
+            CHIẾN THẦN CHUYÊN CẦN
+          </h2>
+        </div>
+        <span id="ending-icon" class="text-4xl sm:text-5xl">🏆</span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <p id="ending-description" class="story-text text-slate-800 font-medium bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+          <!-- Mô tả kết cục -->
+        </p>
+
+        <!-- Tiết lộ toàn bộ 5 chỉ số (bao gồm 2 chỉ số ẩn) -->
+        <div>
+          <div class="text-xs font-extrabold uppercase text-slate-500 mb-2">📊 Bảng Tổng Kết 5 Chỉ Số Học Kỳ (Tiết lộ chỉ số ẩn):</div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-blue-50 border-2 border-slate-900">
+              <div class="text-[11px] font-bold text-blue-800">Chuyên Cần</div>
+              <div id="end-stat-att" class="font-display font-extrabold text-xl text-blue-950">70</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border-2 border-slate-900">
+              <div class="text-[11px] font-bold text-amber-800">Năng Lượng</div>
+              <div id="end-stat-eng" class="font-display font-extrabold text-xl text-amber-950">70</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-pink-50 border-2 border-slate-900">
+              <div class="text-[11px] font-bold text-pink-800">Tâm Trạng</div>
+              <div id="end-stat-mood" class="font-display font-extrabold text-xl text-pink-950">70</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-slate-900">
+              <div class="text-[11px] font-bold text-emerald-800">🔒 Quan Hệ Nhóm</div>
+              <div id="end-stat-team" class="font-display font-extrabold text-xl text-emerald-950">50</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-violet-50 border-2 border-slate-900 col-span-2 sm:col-span-1">
+              <div class="text-[11px] font-bold text-violet-800">🔒 Uy Tín GV</div>
+              <div id="end-stat-prof" class="font-display font-extrabold text-xl text-violet-950">50</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thông báo nhắc nhở nghỉ ngơi lành mạnh (Mục 2.6 / Đạo đức) -->
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs text-sky-900 flex items-center gap-2">
+          <span>🌿</span>
+          <span><strong>Nhắc nhở sức khỏe:</strong> Bạn vừa hoàn thành một lượt trải nghiệm! Hãy đứng dậy vươn vai, uống một ngụm nước và kiểm tra lịch học thực tế của mình nhé.</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button onclick="openNotebookModal()" class="px-5 py-3 rounded-2xl bg-violet-100 hover:bg-violet-200 text-violet-950 font-display font-bold text-base btn-2d">
+            📒 Xem Sổ Tay Ký Ức
+          </button>
+          <button onclick="closeModal('modal-ending'); startNewGame(1);" class="px-6 py-3 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white font-display font-extrabold text-lg btn-2d">
+            🔄 Chơi Lại Từ Tuần 1
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SỔ TAY SINH VIÊN (THẺ KÝ ỨC & VẬT PHẨM) ==================== -->
+  <div id="modal-notebook" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl bg-white rounded-3xl card-2d overflow-hidden anim-pop">
+      <div class="px-5 py-3.5 bg-violet-600 text-white border-b-3 border-slate-900 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📒</span>
+          <h3 class="font-display font-extrabold text-xl">Sổ Tay Sinh Viên & Bộ Sưu Tập Thẻ Ký Ức</h3>
+        </div>
+        <button onclick="closeModal('modal-notebook')" class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold btn-2d">✕</button>
+      </div>
+
+      <div class="p-5 max-h-[75vh] overflow-y-auto space-y-5">
+        <!-- Túi đồ hiện tại -->
+        <div>
+          <h4 class="font-display font-extrabold text-base text-slate-900 mb-2">🎒 Vật Phẩm Trong Lượt Chơi Hiện Tại:</h4>
+          <div id="notebook-items-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Bộ sưu tập Thẻ Ký Ức Sinh Viên -->
+        <div>
+          <h4 class="font-display font-extrabold text-base text-slate-900 mb-2">
+            🃏 Thẻ Ký Ức Sinh Viên (<span id="notebook-cards-progress">0/8</span>):
+          </h4>
+          <div id="notebook-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Các kết cục đã mở khóa -->
+        <div>
+          <h4 class="font-display font-extrabold text-base text-slate-900 mb-2">
+            🏆 Kết Cục Đã Mở Khóa (<span id="notebook-endings-progress">0/9</span>):
+          </h4>
+          <div id="notebook-endings-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CÀI ĐẶT & KHẢ NĂNG TIẾP CẬN (MỤC 2.6) ==================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl card-2d overflow-hidden anim-pop">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-amber-300">⚙️ Cài Đặt & Trợ Năng UI/UX</h3>
+        <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-xl bg-slate-700 text-white font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm">
+        <!-- Chế độ thư thả -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-slate-900 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-slate-900">🌿 Chế Độ Thư Thả (Tắt đếm ngược 10s)</div>
+            <div class="text-xs text-slate-600">Tắt áp lực thời gian ở tình huống khẩn cấp mà không khóa kết cục nào.</div>
+          </div>
+          <input id="toggle-relax-mode" type="checkbox" onchange="toggleRelaxMode(this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+        </div>
+
+        <!-- Điều chỉnh cỡ chữ -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-900 space-y-2">
+          <div class="font-extrabold text-slate-900">🔤 Cỡ Chữ Nội Dung Kể Chuyện</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setFontSize('14px')" class="py-2 rounded-xl bg-white border-2 border-slate-900 font-bold text-xs">Nhỏ</button>
+            <button onclick="setFontSize('16px')" class="py-2 rounded-xl bg-amber-200 border-2 border-slate-900 font-bold text-sm">Vừa</button>
+            <button onclick="setFontSize('18px')" class="py-2 rounded-xl bg-white border-2 border-slate-900 font-bold text-base">Lớn</button>
+          </div>
+        </div>
+
+        <!-- Âm thanh -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-900 flex items-center justify-between">
+          <span class="font-extrabold text-slate-900">🔊 Hiệu Ứng Âm Thanh</span>
+          <input id="toggle-sound" type="checkbox" checked onchange="toggleAudio(this.checked)" class="w-5 h-5 accent-orange-500 cursor-pointer" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHUYỂN NHANH TUẦN DEMO ==================== -->
+  <div id="modal-demo-switch" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl card-2d overflow-hidden anim-pop">
+      <div class="px-5 py-3.5 bg-sky-600 text-white border-b-3 border-slate-900 flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg">⚡ Chuyển Nhanh Chương Demo</h3>
+        <button onclick="closeModal('modal-demo-switch')" class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <button onclick="closeModal('modal-demo-switch'); startDemoChapter(1);" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 card-2d-sm text-left font-extrabold text-sm">
+          ⏰ Tuần 1 (Hồi 1): Báo thức 10s, Xe buýt & Điểm danh
+        </button>
+        <button onclick="closeModal('modal-demo-switch'); startDemoChapter(6);" class="w-full p-3 rounded-xl bg-sky-50 hover:bg-sky-100 card-2d-sm text-left font-extrabold text-sm">
+          🌧️ Tuần 6 (Hồi 2): Kẹt xe mùa mưa & Làm nhóm với Bin
+        </button>
+        <button onclick="closeModal('modal-demo-switch'); startDemoChapter(9);" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 card-2d-sm text-left font-extrabold text-sm text-rose-800">
+          🚨 Tuần 9 (Cao trào): Sự cố phòng Lab "Media Offline"
+        </button>
+        <button onclick="closeModal('modal-demo-switch'); startDemoChapter(12);" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 card-2d-sm text-left font-extrabold text-sm text-emerald-900">
+          🏆 Tuần 12 (Hồi 3): Bảo vệ Đồ án & Tổng kết Kết cục
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== SCRIPT LOGIC GAME ==================== -->
+  <script>
+    // =========================================================================
+    // 1. ÂM THANH WEB AUDIO API (KHÔNG DÙNG URL NGOÀI)
+    // =========================================================================
+    class GameAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      tone(freq, type = 'sine', dur = 0.12, vol = 0.15, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.01);
+      }
+      playClick() { this.tone(520, 'sine', 0.08, 0.14); }
+      playPositive() {
+        this.tone(523.25, 'triangle', 0.14, 0.16, 0);
+        this.tone(659.25, 'triangle', 0.18, 0.16, 0.08);
+      }
+      playNegative() {
+        this.tone(310, 'sawtooth', 0.16, 0.12, 0);
+        this.tone(220, 'sawtooth', 0.22, 0.12, 0.1);
+      }
+      playAlarmTick() { this.tone(880, 'square', 0.04, 0.06); }
+      playEnding(isGood) {
+        if (isGood) {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.25, 0.18, i * 0.1));
+        } else {
+          [392, 349.23, 311.13, 261.63].forEach((f, i) => this.tone(f, 'sawtooth', 0.28, 0.13, i * 0.14));
+        }
+      }
+    }
+    const audio = new GameAudio();
+
+    // =========================================================================
+    // 2. DỮ LIỆU THẺ KÝ ỨC, KẾT CỤC & KỊCH BẢN 12 TUẦN (MỤC 2.3 - 2.9)
+    // =========================================================================
+    const MEMORY_CARDS = [
+      { id: 'card_snooze', title: 'Chiến Thần Tắt Báo Thức', desc: 'Tắt chuông ngủ thêm ngay ngày đầu tiên đi học.', icon: '⏰' },
+      { id: 'card_early_bird', title: 'Gương Mặt Vàng Điểm Danh', desc: 'Có mặt ở giảng đường trước khi Cô Đáp mở sổ.', icon: '📋' },
+      { id: 'card_rain_rider', title: 'Tay Lái Lụa Mùa Mưa Sài Gòn', desc: 'Vượt qua trận kẹt xe ngập nước giờ cao điểm.', icon: '🌧️' },
+      { id: 'card_bin_coffee', title: 'Tình Đồng Đội Ly Cà Phê', desc: 'Chia sẻ ly cà phê cùng Bin trong phòng lab.', icon: '☕' },
+      { id: 'card_backup_pro', title: 'Dân Chuyên Hệ Backup', desc: 'Chủ động dọn rác và sao lưu project từ sớm.', icon: '💾' },
+      { id: 'card_media_survivor', title: 'Sống Sót Sau Media Offline', desc: 'Giải cứu thành công file dựng phim chỉ trong 15 phút.', icon: '🎬' },
+      { id: 'card_lifebuoy', title: 'Cỗ Máy Thời Gian', desc: 'Sử dụng Phao cứu sinh để thay đổi định mệnh.', icon: '🛟' },
+      { id: 'card_self_care', title: 'Bậc Thầy Cân Bằng', desc: 'Biết nghỉ ngơi đúng lúc để phục hồi Năng Lượng & Tâm Trạng.', icon: '🌿' }
+    ];
+
+    const ALL_ENDINGS = [
+      // Nhóm Tốt
+      {
+        id: 'end_attendance_god',
+        group: 'TỐT',
+        color: 'bg-emerald-600',
+        icon: '🏅',
+        title: 'Chiến Thần Chuyên Cần',
+        desc: 'Suốt 12 tuần học kỳ, Mít hầu như không vắng buổi nào và luôn nộp bài đúng hạn. Cô Đáp gật gù khen ngợi tinh thần nghiêm túc của bạn trước cả lớp, điểm tổng kết cao chót vót!'
+      },
+      {
+        id: 'end_team_leader',
+        group: 'TỐT',
+        color: 'bg-emerald-600',
+        icon: '🤝',
+        title: 'Trưởng Nhóm Gánh Team',
+        desc: 'Nhờ luôn lắng nghe, chia sẻ công việc hợp lý và tôn trọng Bin, nhóm của Mít phối hợp ăn ý như một ekip chuyên nghiệp. Buổi bảo vệ đồ án diễn ra trơn tru ngoài mong đợi!'
+      },
+      // Nhóm Hài hước
+      {
+        id: 'end_dodge_master',
+        group: 'HÀI HƯỚC',
+        color: 'bg-amber-500',
+        icon: '🥷',
+        title: 'Thánh Lách Điểm Danh',
+        desc: 'Mít đi trễ và nghỉ đột xuất không ít lần nhưng bằng khả năng ứng biến thần sầu cùng sự che chở từ Bin, bạn vẫn lách qua khe cửa hẹp 50 điểm Chuyên Cần một cách ngoạn mục!'
+      },
+      {
+        id: 'end_night_owl',
+        group: 'HÀI HƯỚC',
+        color: 'bg-amber-500',
+        icon: '🦉',
+        title: 'Cú Đêm Đồ Án',
+        desc: 'Đồ án của Mít đạt điểm rất cao nhờ những đêm thức trắng render xuyên màn đêm. Tuy nhiên, ngay sau khi Cô Đáp chốt điểm, bạn gục xuống bàn ngủ một giấc 14 tiếng liền!'
+      },
+      {
+        id: 'end_free_artist',
+        group: 'HÀI HƯỚC',
+        color: 'bg-amber-500',
+        icon: '🎨',
+        title: 'Nghệ Sĩ Tự Do',
+        desc: 'Tâm trạng của Mít lúc nào cũng phơi phới vì ưu tiên tận hưởng thanh xuân và quán ăn vặt cổng trường. Điểm số vừa đủ qua môn, nhưng kỷ niệm tuổi trẻ thì đạt 100/10!'
+      },
+      // Nhóm Xấu (bao gồm thua sớm)
+      {
+        id: 'end_see_you_again',
+        group: 'XẤU',
+        color: 'bg-rose-600',
+        icon: '📉',
+        title: 'Hẹn Gặp Lại Môn Này Kỳ Sau',
+        desc: 'Điểm Chuyên Cần tụt xuống dưới mức 50 khiến Mít chính thức bị cấm thi cuối kỳ. Nhìn danh sách học lại, Mít ngậm ngùi tự nhủ học kỳ sau sẽ đặt 10 cái báo thức!'
+      },
+      {
+        id: 'end_academic_warning',
+        group: 'XẤU',
+        color: 'bg-rose-600',
+        icon: '⚠️',
+        title: 'Bị Cảnh Cáo Học Vụ',
+        desc: 'Những lần đối phó thiếu trung thực đã làm Uy Tín Giảng Viên chạm đáy. Trong buổi bảo vệ, Cô Đáp bắt bẻ từng khung hình khiến nhóm Mít lúng túng và nhận cảnh cáo học vụ.'
+      },
+      {
+        id: 'end_burnout',
+        group: 'XẤU',
+        color: 'bg-rose-700',
+        icon: '🪫',
+        title: 'Cạn Pin Giữa Học Kỳ',
+        desc: 'Do ôm đồm quá nhiều việc mà quên nghỉ ngơi, Năng Lượng hoặc Tâm Trạng của Mít đã chạm mức 0. Bạn buộc phải xin bảo lưu tạm thời để phục hồi sức khỏe.'
+      },
+      // Nhóm Ẩn
+      {
+        id: 'end_viral_project',
+        group: 'KẾT CỤC ẨN',
+        color: 'bg-violet-600',
+        icon: '🔥',
+        title: 'Đồ Án Viral Triệu View',
+        desc: 'Từ những trải nghiệm thực tế và cú lội ngược dòng ngoạn mục ở sự cố Media Offline, video đồ án của Mít và Bin bất ngờ viral khắp mạng xã hội sinh viên, được khoa chọn làm sản phẩm tiêu biểu!'
+      },
+      {
+        id: 'end_balanced_student',
+        group: 'KẾT CỤC ẨN',
+        color: 'bg-violet-600',
+        icon: '✨',
+        title: 'Sinh Viên Cân Bằng Huyền Thoại',
+        desc: 'Hiếm ai giữ được cả 5 chỉ số (Chuyên Cần, Năng Lượng, Tâm Trạng, Quan Hệ Nhóm và Uy Tín Giảng Viên) cùng ở mức cao ngất ngưởng như Mít. Bạn chính là hình mẫu sinh viên Multimedia toàn năng!'
+      }
+    ];
+
+    // Kho tình huống theo tuần (Tuần 1-4: 3 tình huống/tuần; Tuần 5-12: 4 tình huống/tuần)
+    const WEEKLY_SCENARIOS = {
+      1: [
+        {
+          location: 'room',
+          urgent: true,
+          npc: null,
+          text: '6:45 sáng Thứ Hai đầu tuần! Chuông báo thức reo inh ỏi trong phòng trọ. Tiết đầu của Cô Đáp bắt đầu lúc 7:30 và nổi tiếng điểm danh đúng giờ.',
+          choices: [
+            {
+              label: 'A. Bật dậy ngay lập tức, rửa mặt rồi phóng xe tới trường',
+              effects: { attendance: +5, energy: -8, mood: -3, prof: +4 },
+              feedback: 'Mít tỉnh táo rời phòng trọ đúng giờ, dù hơi ngái ngủ nhưng tinh thần sẵn sàng cho tuần mới.',
+              unlockCard: 'card_early_bird'
+            },
+            {
+              label: 'B. Tắt chuông báo thức, tự nhủ "ngủ thêm 5 phút thôi"',
+              effects: { attendance: -12, energy: +10, mood: +6, prof: -6 },
+              feedback: '5 phút biến thành 45 phút! Mít ngủ ngon lành nhưng khi mở mắt ra thì tiết 1 đã điểm danh xong.',
+              unlockCard: 'card_snooze'
+            },
+            {
+              label: 'C. Nhắn tin nhờ Bin điểm danh hộ rồi từ từ chuẩn bị',
+              effects: { attendance: -4, energy: +3, mood: 0, team: -6, prof: -8 },
+              feedback: 'Bin miễn cưỡng đồng ý nhưng tỏ vẻ không vui vì phải nói dối Cô Đáp ngay buổi đầu.',
+              npcReaction: { who: 'bin', mood: 'annoyed', line: 'Lần này tao đỡ hộ thôi nha Mít, Cô Đáp nhìn chằm chằm làm tao run gần chết!' }
+            }
+          ]
+        },
+        {
+          location: 'street',
+          urgent: false,
+          npc: null,
+          text: 'Trên đường đến trường tại ngã tư Thủ Đức, dòng xe bắt đầu ùn ứ. Bạn cần chọn cách di chuyển vào giảng đường.',
+          choices: [
+            {
+              label: 'A. Gửi xe ngoài cổng rồi chạy bộ nhanh lên lầu 4',
+              effects: { attendance: +4, energy: -8, mood: -2 },
+              feedback: 'Mít thở dốc khi leo cầu thang bộ nhưng kịp bước vào lớp ngay lúc Cô Đáp mở danh sách.'
+            },
+            {
+              label: 'B. Đi thang máy sinh viên dù hàng chờ khá dài',
+              effects: { attendance: -5, energy: +2, mood: +2, prof: -3 },
+              feedback: 'Thang máy dừng ở mọi tầng khiến Mít vào trễ 7 phút, nhận một dấu trừ nhẹ từ Cô Đáp.'
+            },
+            {
+              label: 'C. Ghé xe bánh mì cổng trường mua bữa sáng trước',
+              effects: { attendance: -6, energy: +10, mood: +8, prof: -4 },
+              feedback: 'Bụng no căng giúp Mít tràn đầy năng lượng suốt buổi sáng, dù bị ghi tên đi trễ.'
+            }
+          ]
+        },
+        {
+          location: 'canteen',
+          urgent: false,
+          npc: 'bin',
+          text: 'Giờ nghỉ trưa tại quán ăn gần trường, Bin rủ Mít bàn ý tưởng cho môn Đồ án Truyền thông Đa phương tiện.',
+          choices: [
+            {
+              label: 'A. Hào hứng ghi chép ý tưởng và chủ động chia đầu việc',
+              effects: { energy: -5, mood: +6, team: +10, prof: +4 },
+              feedback: 'Bin rất ấn tượng với sự chủ động của Mít. Hai đứa nhanh chóng chốt được đề tài quay phim ngắn.',
+              npcReaction: { who: 'bin', mood: 'happy', line: 'Quá hợp lý luôn Mít! Có mày làm chung tao yên tâm hẳn.' }
+            },
+            {
+              label: 'B. Ăn trưa nghỉ ngơi trò chuyện phiếm cho thoải mái đầu óc',
+              effects: { energy: +12, mood: +10, team: +3 },
+              feedback: 'Bữa trưa thư giãn giúp Mít hồi phục đáng kể Năng Lượng và Tâm Trạng sau buổi sáng.',
+              unlockCard: 'card_self_care'
+            },
+            {
+              label: 'C. Đẩy hết phần lên kịch bản cho Bin vì mình bận lướt mạng',
+              effects: { energy: +5, mood: +2, team: -12 },
+              feedback: 'Bin im lặng gật đầu nhưng không khí giữa hai người bắt đầu có khoảng cách.',
+              npcReaction: { who: 'bin', mood: 'annoyed', line: 'Ừ... để tao tự viết hết cũng được.' }
+            }
+          ]
+        }
+      ],
+      2: [
+        {
+          location: 'classroom',
+          urgent: false,
+          npc: 'codap',
+          text: 'Cô Đáp bất ngờ kiểm tra bài chuẩn bị lý thuyết dựng hình ngay đầu giờ học sáng Thứ Tư.',
+          choices: [
+            {
+              label: 'A. Tự tin giơ tay trình bày phần mình đã đọc tối qua',
+              effects: { attendance: +4, energy: -6, mood: +5, prof: +10 },
+              feedback: 'Cô Đáp hài lòng ghi điểm cộng vào sổ tay và khen Mít nắm chắc kiến thức nền.',
+              npcReaction: { who: 'codap', mood: 'happy', line: 'Tốt lắm Mít, giữ phong độ này cho đồ án sắp tới nhé.' }
+            },
+            {
+              label: 'B. Thành thật nhận chưa kịp xem kỹ và xin bổ sung cuối giờ',
+              effects: { attendance: +2, energy: -2, mood: -3, prof: +2 },
+              feedback: 'Cô Đáp nhắc nhở nhẹ nhưng đánh giá cao sự trung thực của Mít.'
+            },
+            {
+              label: 'C. Cúi mặt giả vờ tìm tài liệu trong balo để né ánh nhìn',
+              effects: { attendance: 0, energy: -2, mood: -5, prof: -8 },
+              feedback: 'Cô Đáp gọi đúng tên Mít khi thấy bạn lúi húi dưới gầm bàn!',
+              npcReaction: { who: 'codap', mood: 'strict', line: 'Em Mít không cần tìm nữa, lên bảng trả lời câu này cho cô.' }
+            }
+          ]
+        },
+        {
+          location: 'lab',
+          urgent: false,
+          npc: 'bin',
+          text: 'Buổi chiều thực hành tại phòng lab dựng phim, máy tính của Mít chạy hơi chậm khi xuất thử hiệu ứng.',
+          choices: [
+            {
+              label: 'A. Kiên nhẫn ngồi tối ưu từng layer và lưu nháp cẩn thận',
+              effects: { energy: -8, mood: +2, prof: +5, team: +5 },
+              feedback: 'Bài thực hành chạy mượt mà, Mít tích lũy thêm kinh nghiệm xử lý kỹ thuật.'
+            },
+            {
+              label: 'B. Nhờ Bin hướng dẫn mẹo phím tắt dựng nhanh',
+              effects: { energy: -3, mood: +6, team: +8 },
+              feedback: 'Bin nhiệt tình chỉ cho Mít vài mẹo cực hay, tiết kiệm khối thời gian.',
+              npcReaction: { who: 'bin', mood: 'happy', line: 'Dùng phím tắt này nè, nhanh gấp đôi luôn!' }
+            },
+            {
+              label: 'C. Về sớm ra quán trà sữa nghỉ ngơi cho đỡ đau đầu',
+              effects: { attendance: -5, energy: +12, mood: +10, prof: -4 },
+              feedback: 'Mít hồi phục tinh thần nhanh chóng nhưng bỏ lỡ phần hướng dẫn cuối buổi của giảng viên.'
+            }
+          ]
+        },
+        {
+          location: 'room',
+          urgent: false,
+          npc: null,
+          text: 'Tối cuối tuần ở phòng trọ, nhóm lớp rủ nhau đi ăn lẩu chay giải tỏa căng thẳng.',
+          choices: [
+            {
+              label: 'A. Tham gia cùng mọi người để nạp lại năng lượng tinh thần',
+              effects: { energy: +10, mood: +14, team: +6 },
+              feedback: 'Tiếng cười rôm rả bên nồi lẩu giúp Mít xua tan mệt mỏi suốt tuần.',
+              unlockCard: 'card_self_care'
+            },
+            {
+              label: 'B. Ở nhà xem tài liệu quay dựng và đi ngủ sớm lúc 22h30',
+              effects: { energy: +16, mood: +4, prof: +4 },
+              feedback: 'Giấc ngủ đủ 8 tiếng giúp thanh Năng Lượng của Mít đầy tràn.'
+            },
+            {
+              label: 'C. Cày game và lướt video ngắn tới 3 giờ sáng',
+              effects: { energy: -14, mood: +6 },
+              feedback: 'Rất vui lúc khuya nhưng sáng hôm sau Mít uể oải rã rời.'
+            }
+          ]
+        }
+      ],
+      6: [
+        {
+          location: 'street',
+          urgent: false,
+          npc: null,
+          text: 'Tuần 6 (Hồi 2): Mùa mưa Sài Gòn ập tới bất ngờ lúc 12:45 trưa! Đường Kha Vạn Cân ngập nhẹ và kẹt cứng ngay trước giờ học thực hành.',
+          choices: [
+            {
+              label: 'A. Mặc áo mưa, kiên trì lách qua từng đoạn kẹt xe để kịp giờ',
+              effects: { attendance: +6, energy: -14, mood: -6, prof: +6 },
+              feedback: 'Mít tới lớp trong bộ dạng hơi ướt nhưng đúng giờ điểm danh. Tinh thần vượt khó đáng nể!',
+              unlockCard: 'card_rain_rider'
+            },
+            {
+              label: 'B. Tấp vào quán cà phê trú mưa, nhắn tin báo Cô Đáp xin vào trễ',
+              effects: { attendance: -3, energy: +4, mood: +4, prof: +2 },
+              feedback: 'Nhờ nhắn tin lịch sự trước giờ học, Cô Đáp thông cảm cho Mít vào lớp sau 15 phút.'
+            },
+            {
+              label: 'C. Quay xe về phòng trọ ngủ luôn vì trời mưa quá lười đi',
+              effects: { attendance: -14, energy: +15, mood: +5, prof: -10, team: -6 },
+              feedback: 'Giấc ngủ chiều trời mưa rất êm nhưng điểm Chuyên Cần của Mít sụt giảm nghiêm trọng!'
+            }
+          ]
+        },
+        {
+          location: 'lab',
+          urgent: false,
+          npc: 'bin',
+          text: 'Tại phòng lab, Bin đang thức khuya dựng nháp cảnh quay và đặt một ly cà phê sữa đá trên bàn. Mít đang khá buồn ngủ.',
+          choices: [
+            {
+              label: 'A. Hỏi xin Bin chia sẻ cà phê và phụ Bin kiểm tra âm thanh',
+              effects: { energy: +4, mood: +5, team: +8 },
+              feedback: 'Bin vui vẻ đưa Mít giữ một ly cà phê dự phòng để dùng lúc khẩn cấp!',
+              grantItem: 'coffee',
+              unlockCard: 'card_bin_coffee',
+              npcReaction: { who: 'bin', mood: 'happy', line: 'Tao mua dư một ly nè, mày cầm lấy lúc nào đuối thì uống!' }
+            },
+            {
+              label: 'B. Tự tay dọn dẹp ổ cứng và tạo Bản Sao Lưu toàn bộ project',
+              effects: { energy: -8, mood: +3, prof: +6, team: +6 },
+              feedback: 'Cẩn tắc vô áy náy! Mít đã tạo thành công vật phẩm Bản Sao Lưu quý giá.',
+              grantItem: 'backup',
+              unlockCard: 'card_backup_pro'
+            },
+            {
+              label: 'C. Tranh thủ chợp mắt 20 phút trên ghế sofa góc phòng lab',
+              effects: { energy: +14, mood: +6 },
+              feedback: 'Giấc ngủ ngắn giúp Mít phục hồi nhanh chóng mà không làm phiền ai.'
+            }
+          ]
+        },
+        {
+          location: 'classroom',
+          urgent: false,
+          npc: 'codap',
+          text: 'Cô Đáp thông báo lớp được nghỉ tiết lý thuyết cuối chiều đột xuất do hội thảo khoa, nhưng nhắc các nhóm tự họp tiến độ.',
+          choices: [
+            {
+              label: 'A. Rủ Bin ngồi lại giảng đường chốt khung kịch bản tuần tới',
+              effects: { energy: -6, mood: +4, team: +10, prof: +6 },
+              feedback: 'Nhóm hoàn thành sớm kế hoạch quay, giảm hẳn áp lực cho tuần sau.'
+            },
+            {
+              label: 'B. Tranh thủ về phòng trọ nghỉ ngơi hồi phục sức lực',
+              effects: { energy: +15, mood: +10 },
+              feedback: 'Được nghỉ bất ngờ đúng lúc mệt mỏi khiến Tâm Trạng Mít tăng vọt!',
+              unlockCard: 'card_self_care'
+            },
+            {
+              label: 'C. Rủ cả nhóm đi ăn vặt cổng trường liên hoan',
+              effects: { energy: +8, mood: +14, team: +8 },
+              feedback: 'Không khí gắn kết vui vẻ giúp cả nhóm thêm thân thiết.'
+            }
+          ]
+        },
+        {
+          location: 'canteen',
+          urgent: false,
+          npc: 'bin',
+          text: 'Cuối tuần, một thành viên phụ trách đạo cụ bỗng nhiên "mất tích" không trả lời tin nhắn nhóm trước ngày bấm máy.',
+          choices: [
+            {
+              label: 'A. Bình tĩnh cùng Bin chia lại danh sách đạo cụ gọn nhẹ hơn',
+              effects: { energy: -10, mood: -2, team: +12, prof: +5 },
+              feedback: 'Sự bình tĩnh của Mít giúp nhóm không bị vỡ kế hoạch quay.',
+              npcReaction: { who: 'bin', mood: 'happy', line: 'May có mày giữ bình tĩnh, suýt nữa tao rối tung lên rồi.' }
+            },
+            {
+              label: 'B. Nhắn tin nhắc nhở thẳng thắn vào nhóm chung và chờ phản hồi',
+              effects: { energy: -4, mood: -4, team: +2 },
+              feedback: 'Bạn kia cuối cùng cũng phản hồi và xin lỗi vì hỏng điện thoại.'
+            },
+            {
+              label: 'C. Bực bội đòi hủy buổi quay tuần này cho xong chuyện',
+              effects: { energy: +4, mood: -10, team: -14, prof: -8 },
+              feedback: 'Buổi quay bị hoãn khiến tiến độ đồ án chậm hẳn một tuần.'
+            }
+          ]
+        }
+      ],
+      12: [
+        {
+          location: 'lab',
+          urgent: false,
+          npc: 'bin',
+          text: 'Tuần 12 (Hồi 3 – Cao Trào): Chỉ còn 1 ngày trước buổi Bảo vệ Đồ án cuối kỳ! Nhóm đang rà soát bản dựng cuối cùng trong phòng lab.',
+          choices: [
+            {
+              label: 'A. Tổng duyệt phần thuyết trình cùng Bin thật trôi chảy',
+              effects: { energy: -8, mood: +6, team: +10, prof: +8 },
+              feedback: 'Mít và Bin phối hợp tung hứng ăn ý từng slide và từng cảnh quay.',
+              npcReaction: { who: 'bin', mood: 'happy', line: 'Mai tụi mình lên thuyết trình tự tin 100% luôn nha Mít!' }
+            },
+            {
+              label: 'B. Xuất file chất lượng cao rồi đi ngủ sớm giữ sức cho ngày mai',
+              effects: { energy: +14, mood: +8, prof: +4 },
+              feedback: 'Quyết định sáng suốt giúp Mít giữ đầu óc minh mẫn trước hội đồng.'
+            },
+            {
+              label: 'C. Thức trắng đêm chỉnh lại toàn bộ màu sắc video phút chót',
+              effects: { energy: -18, mood: -4, prof: +10 },
+              feedback: 'Màu phim đẹp lung linh nhưng Mít bước vào buổi sáng với đôi mắt thâm quầng!'
+            }
+          ]
+        },
+        {
+          location: 'classroom',
+          urgent: false,
+          npc: 'codap',
+          text: 'Giờ phút quyết định tại Hội đồng Bảo vệ Đồ án! Cô Đáp mở bảng điểm quá trình và mời nhóm Mít trình bày sản phẩm.',
+          choices: [
+            {
+              label: 'A. Trình bày tự tin, nhấn mạnh quá trình sáng tạo và bài học thực tế',
+              effects: { attendance: +3, energy: -6, mood: +10, prof: +10, team: +6 },
+              feedback: 'Hội đồng chăm chú theo dõi sản phẩm của nhóm Mít từ đầu đến cuối!',
+              npcReaction: { who: 'codap', mood: 'happy', line: 'Sản phẩm có chiều sâu và tinh thần làm việc nhóm rất rõ nét.' }
+            },
+            {
+              label: 'B. Chia sẻ hài hước về những sự cố hậu trường và cách nhóm vượt qua',
+              effects: { attendance: +2, energy: -5, mood: +14, team: +8, prof: +6 },
+              feedback: 'Cả giảng đường bật cười thích thú trước câu chuyện hậu trường chân thật của Mít.'
+            },
+            {
+              label: 'C. Đọc nhanh slide cho xong phần trình bày vì quá hồi hộp',
+              effects: { attendance: +2, energy: -4, mood: -6, prof: -4 },
+              feedback: 'Phần trình bày hơi vội vàng nhưng video sản phẩm vẫn cứu lại được tình thế.'
+            }
+          ]
+        }
+      ]
+    };
+
+    // Tạo thêm kịch bản tự động cho các tuần 3, 4, 5, 7, 8, 10, 11 để đủ 12 tuần trọn vẹn
+    const FILLER_POOL = [
+      {
+        location: 'room',
+        urgent: true,
+        npc: null,
+        text: 'Chuông báo thức reo lúc 6:50 sáng! Hôm nay có bài kiểm tra nhanh đầu giờ của Cô Đáp.',
+        choices: [
+          {
+            label: 'A. Vùng dậy ngay, uống ngụm nước rồi chạy tới lớp',
+            effects: { attendance: +5, energy: -8, mood: -2, prof: +4 },
+            feedback: 'Mít kịp giờ làm bài kiểm tra đầu giờ trong gang tấc.'
+          },
+          {
+            label: 'B. Bấm hoãn báo thức thêm 10 phút cho đỡ mệt',
+            effects: { attendance: -8, energy: +8, mood: +4, prof: -5 },
+            feedback: 'Mít vào trễ mất 10 phút đầu giờ, may mà vẫn kịp nộp phần sau.'
+          },
+          {
+            label: 'C. Xin nghỉ buổi sáng ở nhà dưỡng sức',
+            effects: { attendance: -12, energy: +14, mood: +5, prof: -6 },
+            feedback: 'Sức khỏe hồi phục tốt nhưng điểm Chuyên Cần giảm đáng kể.'
+          }
+        ]
+      },
+      {
+        location: 'lab',
+        urgent: false,
+        npc: 'bin',
+        text: 'Giờ thực hành dựng phim, Bin hỏi ý kiến Mít về việc chọn nhạc nền cho đoạn cao trào của đồ án.',
+        choices: [
+          {
+            label: 'A. Cùng Bin nghe thử và chọn bản nhạc bản quyền phù hợp nhất',
+            effects: { energy: -6, mood: +5, team: +8, prof: +4 },
+            feedback: 'Nhạc nền khớp từng nhịp cắt cảnh khiến cả hai rất tâm đắc.'
+          },
+          {
+            label: 'B. Gợi ý nghỉ giải lao 15 phút uống trà tắc rồi làm tiếp',
+            effects: { energy: +10, mood: +8, team: +5 },
+            feedback: 'Cả hai tỉnh táo hơn hẳn sau khi giải lao.'
+          },
+          {
+            label: 'C. Bảo Bin chọn đại bài nào cũng được cho nhanh',
+            effects: { energy: +2, mood: -2, team: -8 },
+            feedback: 'Bin hơi hụt hẫng vì Mít thiếu nhiệt tình góp ý.'
+          }
+        ]
+      },
+      {
+        location: 'classroom',
+        urgent: false,
+        npc: 'codap',
+        text: 'Cô Đáp nhận xét bản nháp kịch bản của các nhóm trước lớp và đặt câu hỏi phản biện.',
+        choices: [
+          {
+            label: 'A. Ghi chép đầy đủ góp ý của Cô Đáp để chỉnh sửa ngay',
+            effects: { attendance: +3, energy: -6, mood: +3, prof: +8 },
+            feedback: 'Thái độ cầu thị của Mít ghi điểm mạnh với Cô Đáp.'
+          },
+          {
+            label: 'B. Bảo vệ quan điểm sáng tạo của nhóm một cách lịch sự',
+            effects: { attendance: +3, energy: -7, mood: +6, prof: +6, team: +5 },
+            feedback: 'Cô Đáp gật đầu công nhận góc nhìn mới mẻ của Mít.'
+          },
+          {
+            label: 'C. Ngồi cuối lớp tranh thủ chợp mắt khi nhóm khác đang sửa bài',
+            effects: { attendance: 0, energy: +10, mood: +3, prof: -7 },
+            feedback: 'Mít hồi được chút sức nhưng vô tình lọt vào tầm mắt nghiêm khắc của Cô Đáp.'
+          }
+        ]
+      },
+      {
+        location: 'canteen',
+        urgent: false,
+        npc: null,
+        text: 'Chiều tan học sớm hơn dự kiến, Mít đứng trước cổng trường với nhiều lựa chọn thư giãn.',
+        choices: [
+          {
+            label: 'A. Ghé quán ăn vặt cổng trường thưởng cho mình một bữa ngon',
+            effects: { energy: +12, mood: +12 },
+            feedback: 'Món ngon cổng trường luôn là liều thuốc chữa lành tinh thần tuyệt vời!',
+            unlockCard: 'card_self_care'
+          },
+          {
+            label: 'B. Lên thư viện trường ngồi máy lạnh đọc sách & dọn file',
+            effects: { energy: +4, mood: +5, prof: +5 },
+            feedback: 'Không gian yên tĩnh giúp Mít sắp xếp lại toàn bộ tài liệu môn học.',
+            grantItem: 'backup'
+          },
+          {
+            label: 'C. Về thẳng phòng trọ ngủ một giấc tới tối',
+            effects: { energy: +16, mood: +4 },
+            feedback: 'Năng Lượng của Mít hồi phục mạnh mẽ.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. TRẠNG THÁI TRÒ CHƠI & LƯU TRỮ LOCALSTORAGE
+    // =========================================================================
+    const SAVE_KEY = 'hom_nay_co_diem_danh_khong_v1';
+
+    let metaSave = {
+      unlockedCards: [],
+      unlockedEndings: [],
+      shirtColor: '#F97316',
+      relaxMode: false,
+      fontSize: '16px'
+    };
+
+    let state = {
+      week: 1,
+      stepInWeek: 0,
+      attendance: 70,
+      energy: 70,
+      mood: 70,
+      teamRel: 50, // Chỉ số ẩn 1: Quan Hệ Nhóm
+      profTrust: 50, // Chỉ số ẩn 2: Uy Tín Giảng Viên
+      lifebuoyAvailable: true,
+      hasCoffee: false,
+      hasBackup: false,
+      solvedMediaOffline: false,
+      prevSnapshot: null, // Lưu trạng thái trước lựa chọn để dùng Phao cứu sinh
+      currentWeekEvents: [],
+      awaitingNext: false,
+      // Trạng thái giải đố Tuần 9 Media Offline
+      puzzle: {
+        active: false,
+        msgDone: false,
+        cleanDone: false,
+        coffeeUsed: false,
+        relinkDone: false,
+        hintLevel: 0
+      }
+    };
+
+    let urgentInterval = null;
+
+    function loadMetaSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          metaSave = { ...metaSave, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      document.documentElement.style.setProperty('--story-font-size', metaSave.fontSize);
+      document.getElementById('toggle-relax-mode').checked = metaSave.relaxMode;
+      document.getElementById('start-cards-count').textContent = metaSave.unlockedCards.length;
+    }
+
+    function persistMetaSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(metaSave));
+      } catch (e) {}
+      document.getElementById('start-cards-count').textContent = metaSave.unlockedCards.length;
+    }
+
+    function unlockMemoryCard(cardId) {
+      if (!cardId) return;
+      if (!metaSave.unlockedCards.includes(cardId)) {
+        metaSave.unlockedCards.push(cardId);
+        persistMetaSave();
+        const card = MEMORY_CARDS.find(c => c.id === cardId);
+        if (card) showToast(`🃏 Mở khóa Thẻ Ký Ức: "${card.title}"!`, 'card');
+      }
+    }
+
+    // =========================================================================
+    // 4. VẼ BỐI CẢNH & NHÂN VẬT 2D SVG (MÍT, CÔ ĐÁP, BIN)
+    // =========================================================================
+    function renderSceneBackground(location) {
+      const bgEl = document.getElementById('scene-bg-svg');
+      const weatherEl = document.getElementById('scene-weather-layer');
+      const locIcon = document.getElementById('scene-location-icon');
+      const locName = document.getElementById('scene-location-name');
+      weatherEl.innerHTML = '';
+
+      if (location === 'room') {
+        locIcon.textContent = '🛏️';
+        locName.textContent = 'Khu vực 1: Phòng Trọ Sinh Viên';
+        bgEl.innerHTML = `
+          <svg viewBox="0 0 800 300" preserveAspectRatio="none" class="w-full h-full">
+            <rect width="800" height="300" fill="#FEF3C7"/>
+            <rect y="220" width="800" height="80" fill="#D97706" opacity="0.25"/>
+            <!-- Cửa sổ -->
+            <rect x="90" y="35" width="130" height="110" rx="8" fill="#BAE6FD" stroke="#1E293B" stroke-width="4"/>
+            <line x1="155" y1="35" x2="155" y2="145" stroke="#1E293B" stroke-width="4"/>
+            <line x1="90" y1="90" x2="220" y2="90" stroke="#1E293B" stroke-width="4"/>
+            <!-- Bàn học & Laptop -->
+            <rect x="520" y="150" width="190" height="16" rx="4" fill="#92400E" stroke="#1E293B" stroke-width="3"/>
+            <rect x="540" y="166" width="14" height="75" fill="#78350F" stroke="#1E293B" stroke-width="3"/>
+            <rect x="680" y="166" width="14" height="75" fill="#78350F" stroke="#1E293B" stroke-width="3"/>
+            <path d="M565 150 L575 105 L635 105 L625 150 Z" fill="#334155" stroke="#1E293B" stroke-width="3"/>
+            <!-- Đồng hồ treo tường -->
+            <circle cx="400" cy="65" r="28" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+            <line x1="400" y1="65" x2="400" y2="48" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+            <line x1="400" y1="65" x2="414" y2="65" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `;
+      } else if (location === 'street') {
+        locIcon.textContent = '🛵';
+        locName.textContent = 'Khu vực 2: Đường Đến Trường (TP.HCM)';
+        bgEl.innerHTML = `
+          <svg viewBox="0 0 800 300" preserveAspectRatio="none" class="w-full h-full">
+            <rect width="800" height="300" fill="#CBD5E1"/>
+            <!-- Tòa nhà thành phố -->
+            <rect x="50" y="50" width="110" height="160" fill="#94A3B8" stroke="#1E293B" stroke-width="3"/>
+            <rect x="190" y="80" width="95" height="130" fill="#64748B" stroke="#1E293B" stroke-width="3"/>
+            <rect x="540" y="40" width="140" height="170" fill="#94A3B8" stroke="#1E293B" stroke-width="3"/>
+            <!-- Mặt đường -->
+            <rect y="205" width="800" height="95" fill="#334155"/>
+            <line x1="40" y1="250" x2="140" y2="250" stroke="#FDE047" stroke-width="6" stroke-dasharray="30 25"/>
+            <line x1="260" y1="250" x2="420" y2="250" stroke="#FDE047" stroke-width="6" stroke-dasharray="30 25"/>
+            <line x1="540" y1="250" x2="720" y2="250" stroke="#FDE047" stroke-width="6" stroke-dasharray="30 25"/>
+          </svg>
+        `;
+        // Thêm hiệu ứng mưa rơi
+        for (let i = 0; i < 18; i++) {
+          const drop = document.createElement('div');
+          drop.className = 'rain-drop';
+          drop.style.left = `${(i * 5.5) % 100}%`;
+          drop.style.animationDelay = `${(i * 0.13) % 0.9}s`;
+          weatherEl.appendChild(drop);
+        }
+      } else if (location === 'lab') {
+        locIcon.textContent = '💻';
+        locName.textContent = 'Khu vực 3: Phòng Lab Dựng Phim';
+        bgEl.innerHTML = `
+          <svg viewBox="0 0 800 300" preserveAspectRatio="none" class="w-full h-full">
+            <rect width="800" height="300" fill="#1E293B"/>
+            <!-- Màn hình dựng phim timeline -->
+            <rect x="80" y="32" width="220" height="125" rx="8" fill="#0F172A" stroke="#64748B" stroke-width="4"/>
+            <rect x="96" y="48" width="188" height="52" rx="4" fill="#EF4444" opacity="0.85"/>
+            <text x="190" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="14">MEDIA OFFLINE</text>
+            <rect x="96" y="108" width="120" height="12" rx="3" fill="#38BDF8"/>
+            <rect x="96" y="126" width="165" height="12" rx="3" fill="#F59E0B"/>
+            <!-- Màn hình phụ bên phải -->
+            <rect x="520" y="45" width="180" height="110" rx="8" fill="#0F172A" stroke="#64748B" stroke-width="4"/>
+            <rect x="536" y="60" width="148" height="80" rx="4" fill="#1E3A8A"/>
+            <rect y="220" width="800" height="80" fill="#0F172A"/>
+          </svg>
+        `;
+      } else if (location === 'canteen') {
+        locIcon.textContent = '🍜';
+        locName.textContent = 'Khu vực 3: Quán Ăn Vặt Cổng Trường';
+        bgEl.innerHTML = `
+          <svg viewBox="0 0 800 300" preserveAspectRatio="none" class="w-full h-full">
+            <rect width="800" height="300" fill="#FFEDD5"/>
+            <!-- Mái hiên -->
+            <rect width="800" height="32" fill="#EF4444"/>
+            <rect x="100" width="100" height="32" fill="#FEF3C7"/>
+            <rect x="300" width="100" height="32" fill="#FEF3C7"/>
+            <rect x="500" width="100" height="32" fill="#FEF3C7"/>
+            <rect x="700" width="100" height="32" fill="#FEF3C7"/>
+            <rect y="220" width="800" height="80" fill="#FDBA74" opacity="0.4"/>
+          </svg>
+        `;
+      } else {
+        // Giảng đường
+        locIcon.textContent = '🏫';
+        locName.textContent = 'Khu vực 3: Giảng Đường Multimedia';
+        bgEl.innerHTML = `
+          <svg viewBox="0 0 800 300" preserveAspectRatio="none" class="w-full h-full">
+            <rect width="800" height="300" fill="#EFF6FF"/>
+            <!-- Bảng xanh giảng đường -->
+            <rect x="180" y="28" width="440" height="135" rx="8" fill="#065F46" stroke="#78350F" stroke-width="8"/>
+            <text x="400" y="82" text-anchor="middle" fill="#D1FAE5" font-family="Baloo 2, sans-serif" font-weight="700" font-size="22">ĐỒ ÁN TRUYỀN THÔNG ĐA PHƯƠNG TIỆN</text>
+            <text x="400" y="115" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-weight="700" font-size="14">Điểm danh đầu giờ • Nộp bài đúng hạn</text>
+            <rect y="225" width="800" height="75" fill="#DBEAFE"/>
+          </svg>
+        `;
+      }
+    }
+
+    function renderCharacters(npcType = null, npcMood = 'neutral') {
+      // 1. Nhân vật chính Mít (hình khối tròn thân thiện, áo tùy chỉnh, tai nghe, dây máy ảnh)
+      const mitSlot = document.getElementById('char-mit-svg');
+      const shirt = metaSave.shirtColor || '#F97316';
+      let mitMouth = `<path d="M90 116 Q100 125 110 116" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`;
+      if (state.energy <= 25 || state.mood <= 25) {
+        mitMouth = `<path d="M90 122 Q100 113 110 122" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`;
+      }
+
+      mitSlot.innerHTML = `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow">
+          <!-- Thân áo tròn trịa -->
+          <path d="M50 196 C50 146, 150 146, 150 196 Z" fill="${shirt}" stroke="#1E293B" stroke-width="4"/>
+          <!-- Dây đeo máy ảnh chéo vai -->
+          <line x1="72" y1="152" x2="128" y2="196" stroke="#1E293B" stroke-width="7"/>
+          <line x1="72" y1="152" x2="128" y2="196" stroke="#FDE047" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <!-- Đầu tròn -->
+          <circle cx="100" cy="95" r="44" fill="#FDE68A" stroke="#1E293B" stroke-width="4"/>
+          <!-- Tóc mái trẻ trung -->
+          <path d="M58 88 Q78 52 106 68 Q126 52 142 88 Q138 46 100 46 Q62 46 58 88 Z" fill="#1E293B"/>
+          <!-- Tai nghe chụp đầu -->
+          <path d="M54 96 C54 44, 146 44, 146 96" fill="none" stroke="#334155" stroke-width="6"/>
+          <rect x="44" y="82" width="14" height="28" rx="7" fill="#F97316" stroke="#1E293B" stroke-width="3"/>
+          <rect x="142" y="82" width="14" height="28" rx="7" fill="#F97316" stroke="#1E293B" stroke-width="3"/>
+          <!-- Mắt & Miệng -->
+          <circle cx="83" cy="96" r="5" fill="#1E293B"/>
+          <circle cx="117" cy="96" r="5" fill="#1E293B"/>
+          <ellipse cx="75" cy="107" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+          <ellipse cx="125" cy="107" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+          ${mitMouth}
+        </svg>
+      `;
+
+      // 2. Nhân vật phụ (Cô Đáp hoặc Bin)
+      const npcSlot = document.getElementById('char-npc-slot');
+      const npcSvg = document.getElementById('char-npc-svg');
+      const npcLabel = document.getElementById('char-npc-label');
+
+      if (!npcType) {
+        npcSlot.classList.add('hidden');
+        npcSlot.classList.remove('flex');
+        return;
+      }
+
+      npcSlot.classList.remove('hidden');
+      npcSlot.classList.add('flex');
+
+      if (npcType === 'codap') {
+        // Cô Đáp: áo xanh lục, kính, bút đỏ, bảng điểm danh, hình khối vuông nghiêm túc
+        const effectiveMood = npcMood !== 'neutral'
+          ? npcMood
+          : (state.profTrust >= 60 ? 'happy' : (state.profTrust < 40 ? 'strict' : 'neutral'));
+
+        npcLabel.textContent = 'Cô Đáp (Giảng Viên)';
+        npcLabel.className = 'mb-2 px-3 py-0.5 rounded-full bg-emerald-900 text-emerald-200 font-display font-bold text-xs shadow';
+
+        const browSVG = effectiveMood === 'strict'
+          ? `<line x1="74" y1="84" x2="90" y2="89" stroke="#1E293B" stroke-width="3.5"/><line x1="126" y1="84" x2="110" y2="89" stroke="#1E293B" stroke-width="3.5"/>`
+          : `<line x1="74" y1="86" x2="90" y2="85" stroke="#1E293B" stroke-width="3"/><line x1="126" y1="86" x2="110" y2="85" stroke="#1E293B" stroke-width="3"/>`;
+
+        const mouthSVG = effectiveMood === 'happy'
+          ? `<path d="M90 116 Q100 125 110 116" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`
+          : (effectiveMood === 'strict'
+            ? `<path d="M90 121 Q100 113 110 121" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`
+            : `<line x1="91" y1="118" x2="109" y2="118" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`);
+
+        npcSvg.innerHTML = `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow">
+            <!-- Thân áo xanh lục khối vuông nghiêm túc -->
+            <rect x="52" y="146" width="96" height="50" rx="10" fill="#059669" stroke="#1E293B" stroke-width="4"/>
+            <!-- Bảng điểm danh & Bút đỏ -->
+            <rect x="122" y="136" width="34" height="44" rx="4" fill="#FEF3C7" stroke="#1E293B" stroke-width="3"/>
+            <line x1="128" y1="148" x2="148" y2="148" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="128" y1="158" x2="148" y2="158" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="115" y1="164" x2="136" y2="142" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+            <!-- Khuôn mặt vuông bo góc -->
+            <rect x="62" y="56" width="76" height="80" rx="18" fill="#FDE68A" stroke="#1E293B" stroke-width="4"/>
+            <!-- Tóc búi gọn -->
+            <circle cx="100" cy="44" r="16" fill="#1E293B"/>
+            <path d="M62 76 Q100 58 138 76 L138 56 Q100 44 62 56 Z" fill="#1E293B"/>
+            ${browSVG}
+            <!-- Kính vuông -->
+            <rect x="70" y="90" width="24" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.4" stroke="#1E293B" stroke-width="3"/>
+            <rect x="106" y="90" width="24" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.4" stroke="#1E293B" stroke-width="3"/>
+            <line x1="94" y1="98" x2="106" y2="98" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="82" cy="98" r="4" fill="#1E293B"/>
+            <circle cx="118" cy="98" r="4" fill="#1E293B"/>
+            ${mouthSVG}
+          </svg>
+        `;
+      } else if (npcType === 'bin') {
+        const effectiveMood = npcMood !== 'neutral'
+          ? npcMood
+          : (state.teamRel >= 60 ? 'happy' : (state.teamRel < 40 ? 'annoyed' : 'neutral'));
+
+        npcLabel.textContent = 'Bin (Bạn Cùng Nhóm)';
+        npcLabel.className = 'mb-2 px-3 py-0.5 rounded-full bg-sky-900 text-sky-200 font-display font-bold text-xs shadow';
+
+        const mouthSVG = effectiveMood === 'happy'
+          ? `<path d="M88 114 Q100 126 112 114 Z" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>`
+          : (effectiveMood === 'annoyed'
+            ? `<path d="M90 120 Q100 112 110 120" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`
+            : `<path d="M92 116 Q100 121 108 116" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`);
+
+        npcSvg.innerHTML = `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow">
+            <path d="M52 196 C52 148, 148 148, 148 196 Z" fill="#3B82F6" stroke="#1E293B" stroke-width="4"/>
+            <rect x="64" y="60" width="72" height="74" rx="28" fill="#FCD34D" stroke="#1E293B" stroke-width="4"/>
+            <!-- Mũ lưỡi trai đội ngược -->
+            <path d="M64 74 Q100 46 136 74 Z" fill="#1E293B"/>
+            <rect x="56" y="70" width="44" height="7" rx="3" fill="#EF4444" stroke="#1E293B" stroke-width="2"/>
+            <circle cx="83" cy="96" r="4.5" fill="#1E293B"/>
+            <circle cx="117" cy="96" r="4.5" fill="#1E293B"/>
+            ${mouthSVG}
+          </svg>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 5. KHỞI TẠO LƯỢT CHƠI & CHƯƠNG DEMO NHANH
+    // =========================================================================
+    function clampStat(v) {
+      return Math.max(0, Math.min(100, Math.round(v)));
+    }
+
+    function buildWeekEvents(weekNum) {
+      if (WEEKLY_SCENARIOS[weekNum]) {
+        return JSON.parse(JSON.stringify(WEEKLY_SCENARIOS[weekNum]));
+      }
+      // Tuần 1-4 có 3 tình huống; Tuần 5-12 có 4 tình huống (Mục 2.3.1)
+      const count = weekNum <= 4 ? 3 : 4;
+      const result = [];
+      for (let i = 0; i < count; i++) {
+        // Đảm bảo có ít nhất 1 tình huống nghỉ ngơi/phục hồi (Mục 2.9 Cân bằng game)
+        const idx = i === count - 1 ? 3 : (weekNum + i) % 3;
+        result.push(JSON.parse(JSON.stringify(FILLER_POOL[idx])));
+      }
+      return result;
+    }
+
+    function startNewGame(startWeek = 1) {
+      audio.playClick();
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('modal-ending').classList.add('hidden');
+
+      state = {
+        week: startWeek,
+        stepInWeek: 0,
+        attendance: 70,
+        energy: 70,
+        mood: 70,
+        teamRel: 50,
+        profTrust: 50,
+        lifebuoyAvailable: true,
+        hasCoffee: false,
+        hasBackup: false,
+        solvedMediaOffline: false,
+        prevSnapshot: null,
+        currentWeekEvents: buildWeekEvents(startWeek),
+        awaitingNext: false,
+        puzzle: {
+          active: false,
+          msgDone: false,
+          cleanDone: false,
+          coffeeUsed: false,
+          relinkDone: false,
+          hintLevel: 0
+        }
+      };
+
+      updateTopHUD();
+      renderCurrentStep();
+    }
+
+    function startDemoChapter(weekNum) {
+      startNewGame(weekNum);
+      if (weekNum === 6) {
+        showToast('⚡ Đã tải Demo Tuần 6 (Hồi 2): Kẹt xe mùa mưa & Phòng lab!', 'info');
+      } else if (weekNum === 9) {
+        // Thiết lập đúng bối cảnh thử thách trọng tâm Tuần 9 (Mục 2.8: 30 Năng Lượng)
+        state.energy = 30;
+        state.attendance = 72;
+        state.mood = 65;
+        state.teamRel = 55;
+        state.profTrust = 55;
+        activateMediaOfflinePuzzle();
+        updateTopHUD();
+        showToast('🚨 Demo Tuần 9: Sự cố Media Offline (30 Năng Lượng)!', 'info');
+      } else if (weekNum === 12) {
+        state.attendance = 78;
+        state.energy = 68;
+        state.mood = 75;
+        state.teamRel = 68;
+        state.profTrust = 66;
+        updateTopHUD();
+        renderCurrentStep();
+        showToast('🏆 Demo Tuần 12 (Hồi 3): Bảo vệ Đồ án cuối kỳ!', 'info');
+      } else {
+        showToast('⏰ Demo Tuần 1 (Hồi 1): Làm quen cơ chế & điểm danh!', 'info');
+      }
+    }
+
+    // =========================================================================
+    // 6. CẬP NHẬT GIAO DIỆN CHỈ SỐ & TIẾN TRÌNH
+    // =========================================================================
+    function updateTopHUD(deltas = null) {
+      document.getElementById('hud-week-label').textContent = `Tuần ${state.week} / 12`;
+
+      const actBadge = document.getElementById('hud-act-badge');
+      if (state.week <= 4) {
+        actBadge.textContent = 'Hồi 1: Giới thiệu';
+        actBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-slate-900';
+      } else if (state.week <= 10) {
+        actBadge.textContent = 'Hồi 2: Đối đầu';
+        actBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-slate-900';
+      } else {
+        actBadge.textContent = 'Hồi 3: Cao trào';
+        actBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-900 border border-slate-900';
+      }
+
+      // Chấm tiến trình tình huống trong tuần
+      const totalSteps = state.puzzle.active ? 1 : state.currentWeekEvents.length;
+      const dotsEl = document.getElementById('hud-step-dots');
+      let dotsHtml = '';
+      for (let i = 0; i < totalSteps; i++) {
+        const active = i <= state.stepInWeek;
+        dotsHtml += `<span class="h-2 ${active ? 'w-5 bg-orange-500' : 'w-2 bg-slate-300'} rounded-full transition-all"></span>`;
+      }
+      dotsEl.innerHTML = dotsHtml;
+
+      // 3 chỉ số công khai
+      document.getElementById('val-attendance').textContent = state.attendance;
+      document.getElementById('bar-attendance').style.width = `${state.attendance}%`;
+      document.getElementById('bar-attendance').className = `h-full transition-all duration-300 ${state.attendance < 55 ? 'bg-rose-600' : 'bg-blue-600'}`;
+
+      document.getElementById('val-energy').textContent = state.energy;
+      document.getElementById('bar-energy').style.width = `${state.energy}%`;
+      document.getElementById('bar-energy').className = `h-full transition-all duration-300 ${state.energy <= 20 ? 'bg-rose-600' : 'bg-amber-500'}`;
+
+      document.getElementById('val-mood').textContent = state.mood;
+      document.getElementById('bar-mood').style.width = `${state.mood}%`;
+
+      // Hiệu ứng biến động số nổi lên (+ / -)
+      if (deltas) {
+        showStatDelta('delta-attendance', deltas.attendance);
+        showStatDelta('delta-energy', deltas.energy);
+        showStatDelta('delta-mood', deltas.mood);
+      }
+
+      // Phao cứu sinh & Túi đồ
+      const btnLife = document.getElementById('btn-lifebuoy');
+      document.getElementById('lifebuoy-count').textContent = state.lifebuoyAvailable ? '1' : '0';
+      btnLife.disabled = !state.lifebuoyAvailable || !state.prevSnapshot;
+
+      const invCount = (state.hasCoffee ? 1 : 0) + (state.hasBackup ? 1 : 0);
+      document.getElementById('hud-inventory-badge').textContent = invCount;
+
+      // Hiển thị chế độ thư thả
+      const relaxTag = document.getElementById('relax-mode-indicator');
+      if (metaSave.relaxMode) relaxTag.classList.remove('hidden');
+      else relaxTag.classList.add('hidden');
+    }
+
+    function showStatDelta(elId, delta) {
+      const el = document.getElementById(elId);
+      if (!delta || delta === 0) {
+        el.textContent = '';
+        return;
+      }
+      el.classList.remove('anim-stat-delta');
+      void el.offsetWidth;
+      el.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+      el.className = `absolute -top-3 right-2 font-extrabold text-xs pointer-events-none anim-stat-delta ${delta > 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+    }
+
+    // =========================================================================
+    // 7. HIỂN THỊ TÌNH HUỐNG & XỬ LÝ LỰA CHỌN A / B / C
+    // =========================================================================
+    function clearUrgentTimer() {
+      if (urgentInterval) {
+        clearInterval(urgentInterval);
+        urgentInterval = null;
+      }
+      document.getElementById('urgent-timer-wrapper').classList.add('hidden');
+    }
+
+    function renderCurrentStep() {
+      clearUrgentTimer();
+      state.awaitingNext = false;
+
+      // Kiểm tra nếu là Tuần 9 -> mở thử thách Media Offline
+      if (state.week === 9 && !state.puzzle.active && !state.solvedMediaOffline) {
+        if (state.energy < 30) state.energy = 30; // Đảm bảo đủ 30 Năng Lượng theo thiết kế Mục 2.8
+        activateMediaOfflinePuzzle();
+        return;
+      }
+
+      document.getElementById('media-offline-puzzle').classList.add('hidden');
+      document.getElementById('choices-section').classList.remove('hidden');
+      document.getElementById('outcome-feedback-box').classList.add('hidden');
+      document.getElementById('next-action-container').classList.add('hidden');
+
+      const event = state.currentWeekEvents[state.stepInWeek];
+      if (!event) {
+        advanceToNextWeek();
+        return;
+      }
+
+      renderSceneBackground(event.location);
+      renderCharacters(event.npc, 'neutral');
+
+      document.getElementById('event-tag').textContent = `📅 Tuần ${state.week} • Tình huống ${state.stepInWeek + 1}/${state.currentWeekEvents.length}`;
+      document.getElementById('story-narrative').textContent = event.text;
+
+      const cluePill = document.getElementById('npc-clue-pill');
+      const npcBox = document.getElementById('npc-dialogue-box');
+      npcBox.classList.add('hidden');
+
+      if (event.npc) {
+        cluePill.classList.remove('hidden');
+      } else {
+        cluePill.classList.add('hidden');
+      }
+
+      // Render 3 nút lựa chọn A, B, C
+      const choicesEl = document.getElementById('choices-container');
+      choicesEl.innerHTML = event.choices.map((c, idx) => `
+        <button onclick="selectChoice(${idx})" class="w-full p-3.5 sm:p-4 rounded-2xl bg-slate-50 hover:bg-orange-50 text-left btn-2d flex items-center justify-between gap-3 group">
+          <span class="font-bold text-sm sm:text-base text-slate-900 group-hover:text-orange-950">${c.label}</span>
+          <span class="text-slate-400 group-hover:text-orange-600 font-extrabold">➔</span>
+        </button>
+      `).join('');
+
+      // Nút dùng vật phẩm nhanh (Ly cà phê của Bin)
+      renderQuickItemsBar();
+
+      // Đếm ngược 10s nếu là tình huống khẩn cấp và không bật Chế độ thư thả
+      if (event.urgent && !metaSave.relaxMode) {
+        startUrgentCountdown();
+      }
+    }
+
+    function renderQuickItemsBar() {
+      const bar = document.getElementById('quick-items-bar');
+      let html = '';
+      if (state.hasCoffee && !state.awaitingNext) {
+        html += `
+          <button onclick="drinkCoffeeAnytime()" class="px-2.5 py-1 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-xs border-2 border-slate-900">
+            ☕ Uống Cà Phê Bin (+10 ⚡)
+          </button>
+        `;
+      }
+      bar.innerHTML = html;
+    }
+
+    function drinkCoffeeAnytime() {
+      if (!state.hasCoffee) return;
+      state.hasCoffee = false;
+      state.energy = clampStat(state.energy + 10);
+      audio.playPositive();
+      updateTopHUD({ energy: +10 });
+      renderQuickItemsBar();
+      showToast('☕ Đã uống Ly cà phê của Bin! Hồi phục +10 Năng Lượng.', 'info');
+    }
+
+    function startUrgentCountdown() {
+      const wrapper = document.getElementById('urgent-timer-wrapper');
+      const bar = document.getElementById('urgent-timer-bar');
+      const text = document.getElementById('urgent-timer-text');
+      wrapper.classList.remove('hidden');
+
+      let timeLeft = 10.0;
+      bar.style.width = '100%';
+      text.textContent = '10s';
+
+      urgentInterval = setInterval(() => {
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          clearUrgentTimer();
+          showToast('⏰ Hết 10 giây! Mít lỡ tay chọn phương án chậm trễ!', 'warn');
+          selectChoice(1); // Tự động rơi vào phương án do dự/ngủ thêm
+        } else {
+          bar.style.width = `${(timeLeft / 10) * 100}%`;
+          text.textContent = `${Math.ceil(timeLeft)}s`;
+          if (Math.abs(timeLeft - Math.round(timeLeft)) < 0.06 && timeLeft <= 4) {
+            audio.playAlarmTick();
+          }
+        }
+      }, 100);
+    }
+
+    function selectChoice(choiceIndex) {
+      if (state.awaitingNext) return;
+      clearUrgentTimer();
+
+      const event = state.currentWeekEvents[state.stepInWeek];
+      const choice = event.choices[choiceIndex];
+      if (!choice) return;
+
+      // Lưu snapshot trước khi thay đổi để hỗ trợ Phao cứu sinh (Mục 2.4)
+      state.prevSnapshot = {
+        attendance: state.attendance,
+        energy: state.energy,
+        mood: state.mood,
+        teamRel: state.teamRel,
+        profTrust: state.profTrust,
+        hasCoffee: state.hasCoffee,
+        hasBackup: state.hasBackup,
+        stepInWeek: state.stepInWeek
+      };
+
+      const ef = choice.effects || {};
+      const dAtt = ef.attendance || 0;
+      const dEng = ef.energy || 0;
+      const dMood = ef.mood || 0;
+
+      state.attendance = clampStat(state.attendance + dAtt);
+      state.energy = clampStat(state.energy + dEng);
+      state.mood = clampStat(state.mood + dMood);
+      state.teamRel = clampStat(state.teamRel + (ef.team || 0));
+      state.profTrust = clampStat(state.profTrust + (ef.prof || 0));
+
+      if (dAtt + dEng + dMood >= 0) audio.playPositive();
+      else audio.playNegative();
+
+      // Nhận vật phẩm hoặc Thẻ Ký Ức
+      const itemAlert = document.getElementById('outcome-item-alert');
+      itemAlert.classList.add('hidden');
+      if (choice.grantItem === 'coffee' && !state.hasCoffee) {
+        state.hasCoffee = true;
+        itemAlert.classList.remove('hidden');
+        document.getElementById('outcome-item-text').textContent = 'Nhận vật phẩm: ☕ Ly cà phê của Bin (Hồi +10 Năng Lượng)!';
+      } else if (choice.grantItem === 'backup' && !state.hasBackup) {
+        state.hasBackup = true;
+        itemAlert.classList.remove('hidden');
+        document.getElementById('outcome-item-text').textContent = 'Nhận vật phẩm: 💾 Bản sao lưu (Dùng miễn phí bước Relink ở Tuần 9)!';
+      }
+
+      if (choice.unlockCard) {
+        unlockMemoryCard(choice.unlockCard);
+      }
+
+      // Phản ứng của NPC (Cô Đáp / Bin) thể hiện chỉ số ẩn
+      const npcBox = document.getElementById('npc-dialogue-box');
+      if (choice.npcReaction) {
+        renderCharacters(choice.npcReaction.who, choice.npcReaction.mood);
+        npcBox.classList.remove('hidden');
+        document.getElementById('npc-dialogue-avatar').textContent = choice.npcReaction.who === 'codap' ? '👩‍🏫' : '🧢';
+        document.getElementById('npc-dialogue-speaker').textContent = choice.npcReaction.who === 'codap' ? 'Phản hồi của Cô Đáp' : 'Phản hồi của Bin';
+        document.getElementById('npc-dialogue-text').textContent = `"${choice.npcReaction.line}"`;
+      } else if (event.npc) {
+        renderCharacters(event.npc, 'neutral');
+      }
+
+      // Hiển thị hộp phản hồi hệ quả
+      const badges = [];
+      if (dAtt !== 0) badges.push(`<span class="px-2 py-0.5 rounded-lg ${dAtt > 0 ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-900'}">📋 ${dAtt > 0 ? '+' : ''}${dAtt}</span>`);
+      if (dEng !== 0) badges.push(`<span class="px-2 py-0.5 rounded-lg ${dEng > 0 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900'}">⚡ ${dEng > 0 ? '+' : ''}${dEng}</span>`);
+      if (dMood !== 0) badges.push(`<span class="px-2 py-0.5 rounded-lg ${dMood > 0 ? 'bg-pink-100 text-pink-900' : 'bg-rose-100 text-rose-900'}">💖 ${dMood > 0 ? '+' : ''}${dMood}</span>`);
+
+      document.getElementById('outcome-badges').innerHTML = badges.join('');
+      document.getElementById('outcome-text').textContent = choice.feedback;
+      document.getElementById('outcome-feedback-box').classList.remove('hidden');
+
+      // Khóa nút lựa chọn, mở nút Tiếp tục
+      state.awaitingNext = true;
+      document.getElementById('choices-container').innerHTML = '';
+      document.getElementById('next-action-container').classList.remove('hidden');
+
+      updateTopHUD({ attendance: dAtt, energy: dEng, mood: dMood });
+    }
+
+    function useLifebuoy() {
+      if (!state.lifebuoyAvailable || !state.prevSnapshot) return;
+      audio.playPositive();
+
+      const snap = state.prevSnapshot;
+      state.attendance = snap.attendance;
+      state.energy = snap.energy;
+      state.mood = snap.mood;
+      // Chỉ số ẩn chỉ được khôi phục một phần theo đúng luật Mục 2.4
+      state.teamRel = Math.round((state.teamRel + snap.teamRel) / 2);
+      state.profTrust = Math.round((state.profTrust + snap.profTrust) / 2);
+      state.hasCoffee = snap.hasCoffee;
+      state.hasBackup = snap.hasBackup;
+      state.stepInWeek = snap.stepInWeek;
+
+      state.lifebuoyAvailable = false;
+      state.prevSnapshot = null;
+
+      unlockMemoryCard('card_lifebuoy');
+      updateTopHUD();
+      renderCurrentStep();
+      showToast('🛟 Đã dùng Phao cứu sinh! Khôi phục chỉ số công khai (chỉ số ẩn hồi một phần).', 'info');
+    }
+
+    function proceedNextStep() {
+      audio.playClick();
+
+      // Kiểm tra điều kiện kết thúc sớm (Mục 2.3.1 Luật 6: Chuyên Cần < 50 hoặc Năng Lượng <= 0 hoặc Tâm Trạng <= 0)
+      if (state.attendance < 50) {
+        triggerEnding('end_see_you_again', false);
+        return;
+      }
+      if (state.energy <= 0 || state.mood <= 0) {
+        triggerEnding('end_burnout', false);
+        return;
+      }
+
+      state.stepInWeek += 1;
+      if (state.stepInWeek >= state.currentWeekEvents.length) {
+        advanceToNextWeek();
+      } else {
+        updateTopHUD();
+        renderCurrentStep();
+      }
+    }
+
+    function advanceToNextWeek() {
+      if (state.week >= 12) {
+        evaluateFinalEnding();
+        return;
+      }
+      state.week += 1;
+      state.stepInWeek = 0;
+      state.currentWeekEvents = buildWeekEvents(state.week);
+      updateTopHUD();
+      renderCurrentStep();
+    }
+
+    // =========================================================================
+    // 8. THỬ THÁCH TRỌNG TÂM TUẦN 9: SỰ CỐ "MEDIA OFFLINE" (MỤC 2.8)
+    // =========================================================================
+    function activateMediaOfflinePuzzle() {
+      state.puzzle = {
+        active: true,
+        msgDone: false,
+        cleanDone: false,
+        coffeeUsed: false,
+        relinkDone: false,
+        hintLevel: 0
+      };
+
+      renderSceneBackground('lab');
+      renderCharacters('bin', 'neutral');
+
+      document.getElementById('event-tag').textContent = '🚨 Tuần 9 • Thử Thách Phòng Lab';
+      document.getElementById('story-narrative').textContent =
+        'Nhóm của Mít vừa hoàn thành cảnh quay nhưng file dựng gặp lỗi "MEDIA OFFLINE" khi chỉ còn 15 phút trước hạn nộp! Ổ cứng gần đầy, bạn đang có 30 Năng Lượng và cần xử lý đúng trình tự các bước bên dưới.';
+
+      document.getElementById('choices-section').classList.add('hidden');
+      document.getElementById('media-offline-puzzle').classList.remove('hidden');
+      document.getElementById('puzzle-hint-box').classList.add('hidden');
+      document.getElementById('puzzle-hint-level').textContent = '0';
+
+      if (state.hasBackup) {
+        document.getElementById('puzzle-backup-wrapper').classList.remove('hidden');
+      } else {
+        document.getElementById('puzzle-backup-wrapper').classList.add('hidden');
+      }
+
+      updatePuzzleUI();
+      updateTopHUD();
+    }
+
+    function updatePuzzleUI() {
+      const p = state.puzzle;
+      const msgEl = document.getElementById('step-status-msg');
+      const cleanEl = document.getElementById('step-status-clean');
+      const relinkEl = document.getElementById('step-status-relink');
+
+      msgEl.innerHTML = `<span>1. Nhắn Cô Đáp xin 5p</span><span class="${p.msgDone ? 'text-emerald-600' : 'text-slate-400'}">${p.msgDone ? '✅ Xong' : 'Chưa làm'}</span>`;
+      cleanEl.innerHTML = `<span>2. Dọn rác ổ cứng</span><span class="${p.cleanDone ? 'text-emerald-600' : 'text-slate-400'}">${p.cleanDone ? '✅ Xong' : 'Chưa làm'}</span>`;
+      relinkEl.innerHTML = `<span>3. Relink file gốc</span><span class="${p.relinkDone ? 'text-emerald-600' : 'text-slate-400'}">${p.relinkDone ? '✅ Xong' : 'Chưa làm'}</span>`;
+
+      document.getElementById('btn-pz-msg').disabled = p.msgDone;
+      document.getElementById('btn-pz-clean').disabled = p.cleanDone;
+      document.getElementById('btn-pz-coffee').disabled = p.coffeeUsed;
+      document.getElementById('btn-pz-relink').disabled = p.relinkDone;
+    }
+
+    function requestPuzzleHint() {
+      audio.playClick();
+      if (state.puzzle.hintLevel < 3) {
+        state.puzzle.hintLevel += 1;
+      }
+      const lvl = state.puzzle.hintLevel;
+      document.getElementById('puzzle-hint-level').textContent = lvl;
+
+      const hints = [
+        '💡 Gợi ý mức 1 (Định hướng): Tổng chi phí 3 bước là 35 Năng Lượng nhưng bạn chỉ có 30. Hãy tìm cách phục hồi thêm 10 Năng Lượng từ người bạn cùng nhóm và chú ý thứ tự ưu tiên giao tiếp với giảng viên.',
+        '💡 Gợi ý mức 2 (Chiến thuật): Đừng bấm Relink khi ổ cứng chưa được dọn rác (sẽ bị treo phần mềm mất thêm 10 ⚡). Hãy báo tin cho Cô Đáp trước để giữ Uy Tín!',
+        '💡 Gợi ý mức 3 (Trình tự tối ưu): Bước 1: Nhắn xin Cô Đáp (-10 ⚡) → Bước 2: Dọn rác ổ cứng (-10 ⚡) → Bước 3: Hỏi xin Bin ly cà phê (+10 ⚡) → Bước 4: Relink file gốc (-15 ⚡).'
+      ];
+
+      const box = document.getElementById('puzzle-hint-box');
+      box.classList.remove('hidden');
+      box.innerHTML = hints.slice(0, lvl).map(h => `<div>${h}</div>`).join('');
+    }
+
+    function handlePuzzleAction(action) {
+      const p = state.puzzle;
+      const npcBox = document.getElementById('npc-dialogue-box');
+      npcBox.classList.remove('hidden');
+
+      if (action === 'msg_teacher') {
+        if (state.energy < 10) {
+          audio.playNegative();
+          showToast('Không đủ 10 Năng Lượng! Hãy hỏi xin Bin ly cà phê trước.', 'warn');
+          return;
+        }
+        state.energy = clampStat(state.energy - 10);
+        p.msgDone = true;
+
+        // Nếu nhắn tin sau cùng (khi đã làm sạch và relink xong), Uy Tín Giảng Viên giảm (Mục 2.8)
+        if (p.cleanDone && p.relinkDone) {
+          state.profTrust = clampStat(state.profTrust - 10);
+          audio.playNegative();
+          renderCharacters('codap', 'strict');
+          document.getElementById('npc-dialogue-avatar').textContent = '👩‍🏫';
+          document.getElementById('npc-dialogue-speaker').textContent = 'Cô Đáp';
+          document.getElementById('npc-dialogue-text').textContent =
+            '"Sát giờ nộp em mới báo sự cố cho cô là quá muộn! Lần sau phải chủ động thông báo sớm hơn."';
+        } else {
+          state.profTrust = clampStat(state.profTrust + 8);
+          audio.playPositive();
+          renderCharacters('codap', 'happy');
+          document.getElementById('npc-dialogue-avatar').textContent = '👩‍🏫';
+          document.getElementById('npc-dialogue-speaker').textContent = 'Cô Đáp';
+          document.getElementById('npc-dialogue-text').textContent =
+            '"Cô đã nhận thông tin, cho nhóm Mít thêm 5 phút để xử lý kỹ thuật. Bình tĩnh làm nhé!"';
+        }
+        updateTopHUD({ energy: -10 });
+      } else if (action === 'clean_disk') {
+        if (state.energy < 10) {
+          audio.playNegative();
+          showToast('Không đủ 10 Năng Lượng! Hãy hỏi xin Bin ly cà phê trước.', 'warn');
+          return;
+        }
+        state.energy = clampStat(state.energy - 10);
+        p.cleanDone = true;
+        audio.playPositive();
+        document.getElementById('npc-dialogue-avatar').textContent = '🧹';
+        document.getElementById('npc-dialogue-speaker').textContent = 'Hệ Thống Phòng Lab';
+        document.getElementById('npc-dialogue-text').textContent =
+          'Đã giải phóng 45GB bộ nhớ tạm! Phần mềm dựng phim đã sẵn sàng để Relink.';
+        updateTopHUD({ energy: -10 });
+      } else if (action === 'ask_coffee') {
+        p.coffeeUsed = true;
+        state.energy = clampStat(state.energy + 10);
+        state.teamRel = clampStat(state.teamRel + 6);
+        audio.playPositive();
+        renderCharacters('bin', 'happy');
+        unlockMemoryCard('card_bin_coffee');
+        document.getElementById('npc-dialogue-avatar').textContent = '🧢';
+        document.getElementById('npc-dialogue-speaker').textContent = 'Bin';
+        document.getElementById('npc-dialogue-text').textContent =
+          '"Cầm lấy ly cà phê của tao uống cho tỉnh táo đi Mít! Tao tin mày cứu được project này!"';
+        updateTopHUD({ energy: +10 });
+      } else if (action === 'use_backup') {
+        state.hasBackup = false;
+        p.cleanDone = true;
+        p.relinkDone = true;
+        state.profTrust = clampStat(state.profTrust + 8);
+        audio.playPositive();
+        document.getElementById('puzzle-backup-wrapper').classList.add('hidden');
+        document.getElementById('npc-dialogue-avatar').textContent = '💾';
+        document.getElementById('npc-dialogue-speaker').textContent = 'Bản Sao Lưu An Toàn';
+        document.getElementById('npc-dialogue-text').textContent =
+          'Đã khôi phục toàn bộ timeline từ Bản Sao Lưu mà không tốn một giọt Năng Lượng nào!';
+      } else if (action === 'relink_media') {
+        // Nếu Relink trước khi dọn ổ cứng -> treo phần mềm, mất thêm 10 Năng Lượng (Mục 2.8)
+        if (!p.cleanDone) {
+          audio.playNegative();
+          state.energy = clampStat(state.energy - 10);
+          document.getElementById('npc-dialogue-avatar').textContent = '💥';
+          document.getElementById('npc-dialogue-speaker').textContent = 'Phần Mềm Dựng Phim';
+          document.getElementById('npc-dialogue-text').textContent =
+            'CẢNH BÁO: Ổ cứng đầy khiến phần mềm bị treo khi Relink! Mít mất thêm 10 Năng Lượng để khởi động lại.';
+          updateTopHUD({ energy: -10 });
+          if (state.energy <= 0) {
+            triggerEnding('end_burnout', false);
+          }
+          return;
+        }
+
+        if (state.energy < 15) {
+          audio.playNegative();
+          showToast('Cần 15 Năng Lượng để Relink! Hãy hỏi xin Bin ly cà phê (+10 ⚡) nhé!', 'warn');
+          return;
+        }
+
+        state.energy = clampStat(state.energy - 15);
+        p.relinkDone = true;
+        audio.playPositive();
+        document.getElementById('npc-dialogue-avatar').textContent = '🎬';
+        document.getElementById('npc-dialogue-speaker').textContent = 'Phần Mềm Dựng Phim';
+        document.getElementById('npc-dialogue-text').textContent =
+          'THÀNH CÔNG! Toàn bộ 128 clip gốc đã được Relink mượt mà và xuất file đúng hạn!';
+        updateTopHUD({ energy: -15 });
+      }
+
+      updatePuzzleUI();
+
+      // Kiểm tra hoàn thành cả 3 bước
+      if (p.msgDone && p.cleanDone && p.relinkDone) {
+        state.solvedMediaOffline = true;
+        state.puzzle.active = false;
+        unlockMemoryCard('card_media_survivor');
+        showToast('🎉 Xuất sắc! Bạn đã giải cứu thành công sự cố Media Offline Tuần 9!', 'card');
+
+        setTimeout(() => {
+          document.getElementById('media-offline-puzzle').classList.add('hidden');
+          document.getElementById('choices-section').classList.remove('hidden');
+          document.getElementById('choices-container').innerHTML = '';
+          document.getElementById('outcome-feedback-box').classList.remove('hidden');
+          document.getElementById('outcome-badges').innerHTML =
+            `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900">🎬 Vượt qua Tuần 9</span>`;
+          document.getElementById('outcome-text').textContent =
+            `Mít đã xử lý trọn vẹn sự cố Media Offline với ${state.energy} Năng Lượng còn lại. Cả nhóm thở phào nhẹ nhõm chuẩn bị bước vào Hồi 3!`;
+          document.getElementById('next-action-container').classList.remove('hidden');
+          state.stepInWeek = state.currentWeekEvents.length; // Chuyển sang tuần 10 khi bấm tiếp
+        }, 900);
+      }
+    }
+
+    // =========================================================================
+    // 9. TỔNG KẾT & MỞ KHÓA 4 NHÓM KẾT CỤC (MỤC 2.3 & 2.7)
+    // =========================================================================
+    function evaluateFinalEnding() {
+      if (state.attendance < 50) {
+        triggerEnding('end_see_you_again', false);
+        return;
+      }
+      if (state.energy <= 0 || state.mood <= 0) {
+        triggerEnding('end_burnout', false);
+        return;
+      }
+      if (state.profTrust < 35) {
+        triggerEnding('end_academic_warning', false);
+        return;
+      }
+
+      // Kết cục Ẩn 1: Sinh Viên Cân Bằng (tất cả 5 chỉ số >= 65)
+      if (
+        state.attendance >= 65 &&
+        state.energy >= 65 &&
+        state.mood >= 65 &&
+        state.teamRel >= 65 &&
+        state.profTrust >= 65
+      ) {
+        triggerEnding('end_balanced_student', true);
+        return;
+      }
+
+      // Kết cục Ẩn 2: Đồ Án Viral (Giải cứu Media Offline + Quan hệ nhóm >= 65 + Uy tín GV >= 60)
+      if (state.solvedMediaOffline && state.teamRel >= 65 && state.profTrust >= 60) {
+        triggerEnding('end_viral_project', true);
+        return;
+      }
+
+      // Kết cục Tốt
+      if (state.attendance >= 80 && state.profTrust >= 65) {
+        triggerEnding('end_attendance_god', true);
+        return;
+      }
+      if (state.teamRel >= 72) {
+        triggerEnding('end_team_leader', true);
+        return;
+      }
+
+      // Kết cục Hài hước
+      if (state.attendance >= 50 && state.attendance <= 62) {
+        triggerEnding('end_dodge_master', true);
+        return;
+      }
+      if (state.energy <= 30 && state.profTrust >= 60) {
+        triggerEnding('end_night_owl', true);
+        return;
+      }
+
+      triggerEnding('end_free_artist', true);
+    }
+
+    function triggerEnding(endingId, isGood) {
+      clearUrgentTimer();
+      const ending = ALL_ENDINGS.find(e => e.id === endingId) || ALL_ENDINGS[0];
+
+      if (!metaSave.unlockedEndings.includes(ending.id)) {
+        metaSave.unlockedEndings.push(ending.id);
+        persistMetaSave();
+      }
+
+      audio.playEnding(isGood);
+
+      const banner = document.getElementById('ending-header-banner');
+      banner.className = `px-6 py-4 ${ending.color} text-white border-b-3 border-slate-900 flex items-center justify-between`;
+      document.getElementById('ending-group-tag').textContent = `NHÓM KẾT CỤC: ${ending.group}`;
+      document.getElementById('ending-title').textContent = ending.title;
+      document.getElementById('ending-icon').textContent = ending.icon;
+      document.getElementById('ending-description').textContent = ending.desc;
+
+      document.getElementById('end-stat-att').textContent = state.attendance;
+      document.getElementById('end-stat-eng').textContent = state.energy;
+      document.getElementById('end-stat-mood').textContent = state.mood;
+      document.getElementById('end-stat-team').textContent = state.teamRel;
+      document.getElementById('end-stat-prof').textContent = state.profTrust;
+
+      document.getElementById('modal-ending').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. SỔ TAY SINH VIÊN, CÀI ĐẶT & TIỆN ÍCH GIAO DIỆN
+    // =========================================================================
+    function openNotebookModal() {
+      audio.playClick();
+
+      // Vật phẩm hiện tại
+      const itemsList = document.getElementById('notebook-items-list');
+      itemsList.innerHTML = `
+        <div class="p-3 rounded-2xl ${state.lifebuoyAvailable ? 'bg-cyan-50 border-2 border-slate-900' : 'bg-slate-100 opacity-60 border border-slate-300'}">
+          <div class="font-extrabold text-xs">🛟 Phao Cứu Sinh (${state.lifebuoyAvailable ? 'Sẵn sàng' : 'Đã dùng'})</div>
+          <p class="text-[11px] text-slate-600 mt-1">Hoàn tác lựa chọn vừa thực hiện (1 lần/lượt).</p>
+        </div>
+        <div class="p-3 rounded-2xl ${state.hasCoffee ? 'bg-amber-50 border-2 border-slate-900' : 'bg-slate-100 opacity-60 border border-slate-300'}">
+          <div class="font-extrabold text-xs">☕ Ly Cà Phê Của Bin (${state.hasCoffee ? 'Đang có' : 'Chưa có'})</div>
+          <p class="text-[11px] text-slate-600 mt-1">Hồi phục +10 Năng Lượng khi cần thiết.</p>
+        </div>
+        <div class="p-3 rounded-2xl ${state.hasBackup ? 'bg-emerald-50 border-2 border-slate-900' : 'bg-slate-100 opacity-60 border border-slate-300'}">
+          <div class="font-extrabold text-xs">💾 Bản Sao Lưu (${state.hasBackup ? 'Đang có' : 'Chưa có'})</div>
+          <p class="text-[11px] text-slate-600 mt-1">Bỏ qua tiêu hao Năng Lượng khi Relink Tuần 9.</p>
+        </div>
+      `;
+
+      // Thẻ Ký Ức
+      document.getElementById('notebook-cards-progress').textContent = `${metaSave.unlockedCards.length}/${MEMORY_CARDS.length}`;
+      document.getElementById('notebook-cards-grid').innerHTML = MEMORY_CARDS.map(card => {
+        const unlocked = metaSave.unlockedCards.includes(card.id);
+        return `
+          <div class="p-3 rounded-2xl ${unlocked ? 'bg-violet-50 border-2 border-slate-900' : 'bg-slate-100 border border-dashed border-slate-300'} flex items-start gap-2.5">
+            <span class="text-2xl ${unlocked ? '' : 'grayscale opacity-40'}">${card.icon}</span>
+            <div>
+              <div class="font-extrabold text-xs ${unlocked ? 'text-slate-900' : 'text-slate-400'}">${unlocked ? card.title : '❓ Thẻ Ký Ức Chưa Mở'}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${card.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Kết cục
+      document.getElementById('notebook-endings-progress').textContent = `${metaSave.unlockedEndings.length}/${ALL_ENDINGS.length}`;
+      document.getElementById('notebook-endings-grid').innerHTML = ALL_ENDINGS.map(end => {
+        const unlocked = metaSave.unlockedEndings.includes(end.id);
+        return `
+          <div class="p-2.5 rounded-xl ${unlocked ? 'bg-amber-50 border-2 border-slate-900' : 'bg-slate-100 border border-slate-200'}">
+            <div class="text-[10px] font-extrabold text-slate-500">${end.group}</div>
+            <div class="font-extrabold text-xs ${unlocked ? 'text-slate-900' : 'text-slate-400'}">${unlocked ? `${end.icon} ${end.title}` : '🔒 Chưa mở khóa'}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-notebook').classList.remove('hidden');
+    }
+
+    function openSettingsModal() {
+      audio.playClick();
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function openDemoSwitcher() {
+      audio.playClick();
+      document.getElementById('modal-demo-switch').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      audio.playClick();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function returnToTitle() {
+      clearUrgentTimer();
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function setMitShirtColor(hex) {
+      metaSave.shirtColor = hex;
+      persistMetaSave();
+      audio.playClick();
+      showToast('👕 Đã đổi màu áo cho nhân vật Mít!', 'info');
+    }
+
+    function toggleRelaxMode(enabled) {
+      metaSave.relaxMode = enabled;
+      persistMetaSave();
+      updateTopHUD();
+      if (enabled) clearUrgentTimer();
+      showToast(enabled ? '🌿 Đã bật Chế độ thư thả (tắt đếm ngược 10s)' : '⏰ Đã bật đếm ngược 10s tình huống khẩn cấp', 'info');
+    }
+
+    function setFontSize(size) {
+      metaSave.fontSize = size;
+      document.documentElement.style.setProperty('--story-font-size', size);
+      persistMetaSave();
+      audio.playClick();
+    }
+
+    function toggleAudio(enabled) {
+      audio.enabled = enabled;
+      if (enabled) audio.playClick();
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const styles = {
+        info: 'bg-slate-900 text-amber-300 border-amber-400',
+        warn: 'bg-rose-600 text-white border-slate-900',
+        card: 'bg-violet-600 text-white border-slate-900'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl border-2 font-bold text-xs sm:text-sm shadow-lg anim-pop ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadMetaSave();
+    });
+  </script>
+</body>
+</html>
